@@ -1453,6 +1453,347 @@ renderL11();
   };
 })();
 </script>
+  <!-- بنك أسئلة إضافي ضخم (60 سؤال جديد: 30 اختيار من متعدد + 30 صح وغلط) -->
+<section id="extra-quizzes-section" style="max-width:900px;margin:30px auto;padding:20px;background:#fff;border:1px solid #e7e1d9;border-radius:16px;font-family:'Cairo',sans-serif;direction:rtl;">
+  <h2 style="color:#d94e0c;margin-top:0;text-align:center;">بنك الأسئلة الإضافي الشامل (60 سؤال جديد)</h2>
+  <p style="color:#6b7280;text-align:center;margin-bottom:20px;">تغطية كاملة لقواعد البيانات، الشبكات، نموذج OSI، أنظمة ERP/CRM/SCM، وأمن المعلومات:</p>
+
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
+    <button type="button" onclick="showExtraTab('mcq')" id="ext-tab-mcq" style="padding:10px 18px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">اختيار من متعدد (30 سؤال)</button>
+    <button type="button" onclick="showExtraTab('tf')" id="ext-tab-tf" style="padding:10px 18px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">صح أم خطأ (30 سؤال)</button>
+  </div>
+
+  <!-- تبويب الاختيار من متعدد -->
+  <div id="ext-panel-mcq">
+    <div id="ext-mcq-list"></div>
+    <div style="text-align:center;margin-top:20px;">
+      <button type="button" onclick="gradeExtMCQ()" style="padding:12px 30px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-size:16px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">تصحيح الاختيار من متعدد (30)</button>
+      <div id="ext-mcq-result" style="margin-top:12px;font-size:18px;font-weight:700;"></div>
+    </div>
+  </div>
+
+  <!-- تبويب صح أم خطأ -->
+  <div id="ext-panel-tf" style="display:none;">
+    <div id="ext-tf-list"></div>
+    <div style="text-align:center;margin-top:20px;">
+      <button type="button" onclick="gradeExtTF()" style="padding:12px 30px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-size:16px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">تصحيح صح أم خطأ (30)</button>
+      <div id="ext-tf-result" style="margin-top:12px;font-size:18px;font-weight:700;"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+const extMCQ = [
+  { q: "أي طبقة في نموذج OSI مسؤولة عن تحويل البيانات إلى إشارات كهربائية أو ضوئية (Bits)؟", options: ["طبقة الشبكة", "الطبقة الفيزيائية (Physical)", "طبقة النقل", "طبقة الجلسة"], answer: 1 },
+  { q: "نوع البيانات (PDU) في طبقة النقل (Transport Layer) يُسمى:", options: ["Data", "Segment", "Packet", "Frame"], answer: 1 },
+  { q: "نوع البيانات (PDU) في طبقة الشبكة (Network Layer) يُسمى:", options: ["Packet", "Frame", "Segment", "Bit"], answer: 0 },
+  { q: "نوع البيانات (PDU) في طبقة ربط البيانات (Data Link Layer) يُسمى:", options: ["Packet", "Data", "Frame", "Segment"], answer: 2 },
+  { q: "أي جهاز شبكات يعمل في طبقة الشبكة (Layer 3) ويستخدم عناوين IP لتوجيه البيانات؟", options: ["Hub", "Switch", "Router", "Repeater"], answer: 2 },
+  { q: "أي جهاز شبكات يعمل في طبقة ربط البيانات (Layer 2) ويعتمد على MAC Address؟", options: ["Switch", "Modem", "Repeater", "Passive Hub"], answer: 0 },
+  { q: "البروتوكول المسؤول عن ترجمة أسماء المواقع (Domain Names) إلى عناوين IP هو:", options: ["HTTP", "FTP", "DNS", "SMTP"], answer: 2 },
+  { q: "أي من البروتوكولات التالية يُستخدم لنقل الملفات بين الحواسيب عبر الشبكة؟", options: ["SMTP", "FTP", "UDP", "ICMP"], answer: 1 },
+  { q: "البروتوكول المسؤول عن إرسال رسائل البريد الإلكتروني هو:", options: ["SMTP", "HTTP", "DNS", "ARP"], answer: 0 },
+  { q: "أي بروتوكول في طبقة النقل يتميز بالسرعة ويُستخدم في البث المباشر والفيديو دون ضمان وصول كل حزمة؟", options: ["TCP", "UDP", "FTP", "HTTPS"], answer: 1 },
+  { q: "أي بروتوكول في طبقة النقل يضمن وصول البيانات كاملة وبترتيبها الصحيح مثل تحميل الملفات؟", options: ["UDP", "TCP", "IP", "DNS"], answer: 1 },
+  { q: "الشبكة التي تغطي منطقة جغرافية محدودة مثل مبنى واحد أو معمل جامعة تُسمى:", options: ["WAN", "MAN", "LAN", "PAN"], answer: 2 },
+  { q: "الشبكة التي تغطي مدينة كاملة أو مجموعة مباني متقاربة تُسمى:", options: ["LAN", "MAN", "WAN", "WLAN"], answer: 1 },
+  { q: "الشبكة التي تربط بين دول وقارات مثل شبكة الإنترنت تُسمى:", options: ["WAN", "LAN", "MAN", "CAN"], answer: 0 },
+  { q: "الهيكل الشبكي الذي تتصل فيه جميع الأجهزة بكابل رئيسي واحد يُسمى:", options: ["النجمي (Star)", "الحلقي (Ring)", "الخطي (Bus)", "الشبكي (Mesh)"], answer: 2 },
+  { q: "أي هيكل شبكي يوفر أعلى درجة من الاعتمادية لكن تكلفته عالية بسبب كثرة الكابلات؟", options: ["Bus", "Star", "Mesh", "Ring"], answer: 2 },
+  { q: "النوع الذي يتكون من جداول مرتبطة ببعضها عبر مفاتيح أساسية وأجنبية يُسمى:", options: ["قواعد البيانات الهرمية", "قواعد البيانات الشبكية", "قواعد البيانات العلائقية (Relational)", "قواعد البيانات النصية"], answer: 2 },
+  { q: "في قواعد البيانات، يُستخدم الحقل الذي يميز كل سجل بشكل فريد ولا يتكرر كـ:", options: ["مفتاح أجنبي (Foreign Key)", "مفتاح أساسي (Primary Key)", "استعلام (Query)", "تقرير (Report)"], answer: 1 },
+  { q: "ما العنصر في قواعد البيانات الذي يُستخدم لاسترجاع بيانات محددة بناءً على شروط معينة؟", options: ["الاستعلام (Query)", "الجدول (Table)", "النموذج (Form)", "الماكرو (Macro)"], answer: 0 },
+  { q: "تُستخدم ........ في قواعد البيانات لطباعة النتائج وتقديمها في شكل منظم للمديرين:", options: ["الجداول", "التقارير (Reports)", "الوحدات النمطية", "العلاقات"], answer: 1 },
+  { q: "برنامج خبيث يتنكر في شكل برنامج مفيد لخداع المستخدم وتثبيت نفسه على الجهاز:", options: ["الدودة (Worm)", "حصان طروادة (Trojan Horse)", "جدار الحماية", "المضاد الحيوي"], answer: 1 },
+  { q: "برنامج خبيث قادر على نسخ نفسه والانتشار تلقائياً عبر الشبكة دون الحاجة لتدخل المستخدم:", options: ["الدودة (Worm)", "الماكرو", "المفتاح الأساسي", "الكاش"], answer: 0 },
+  { q: "ثغرة سرية تُستخدم للدخول إلى النظام وتجاوز إجراءات المصادقة الطبيعية:", options: ["الباب الخلفي (Backdoor)", "الاستعلام", "التقرير", "التشفير"], answer: 0 },
+  { q: "العملية التي تهدف إلى تحويل البيانات إلى رموز غير مفهومة لحمايتها أثناء النقل أو التخزين:", options: ["الضغط (Compression)", "التشفير (Encryption)", "الأرشفة", "التكرار"], answer: 1 },
+  { q: "الأنظمة التي تساعد المديرين في الإدارة الوسطى عبر تقارير دورية وملخصات هي:", options: ["TPS", "MIS", "ESS", "CAD"], answer: 1 },
+  { q: "الأنظمة التي تعالج العمليات اليومية الروتينية مثل المبيعات والحضور والانصراف هي:", options: ["DSS", "TPS", "ESS", "BI"], answer: 1 },
+  { q: "الأنظمة التي تدعم القرارات شبه الهيكلية وغير الروتينية عبر نماذج تحليلية هي:", options: ["DSS (نظم دعم القرار)", "TPS", "LAN", "HTML"], answer: 0 },
+  { q: "أي من الوظائف التالية يُصنّف ضمن الوظائف الأساسية (الرئيسية) في المؤسسة؟", options: ["الشؤون القانونية", "العلاقات العامة", "الإنتاج والتسويق والتمويل", "الأمن والحراسة"], answer: 2 },
+  { q: "أي من الوظائف التالية يُصنّف ضمن الوظائف الفرعية في المؤسسة؟", options: ["الإنتاج", "التمويل", "التسويق", "الموارد البشرية (الأفراد)"], answer: 3 },
+  { q: "المرحلة الأخيرة في نموذج أنظمة المعلومات والتي تقوّم النتائج وتصحح الأخطاء هي:", options: ["المدخلات", "المعالجة", "التغذية العكسية (Feedback)", "التخزين"], answer: 2 }
+];
+
+const extTF = [
+  { q: "يتكون نموذج OSI من 7 طبقات مرتبة من الفيزيائية إلى التطبيقات.", a: true },
+  { q: "بروتوكول TCP أسرع من UDP لكنه أقل موثوقية في توصيل البيانات.", a: false },
+  { q: "بروتوكول HTTP يُستخدم لتبادل صفحات الويب والنصوص التشعبية.", a: true },
+  { q: "يعمل جهاز Router على ربط الشبكات المختلفة معاً وتوجيه الحزم بناءً على IP.", a: true },
+  { q: "كابلات الألياف الضوئية (Fiber Optics) أقل عرضة للتداخل الكهرومغناطيسي من الأسلاك النحاسية.", a: true },
+  { q: "عنوان MAC Address يتكون من 48 بت ويُكتب بنظام الست عشري (Hexadecimal).", a: true },
+  { q: "في الشبكة النجمية (Star)، إذا تعطل الكابل الخاص بجهاز واحد تتوقف الشبكة بالكامل.", a: false },
+  { q: "في الشبكة النجمية (Star)، إذا تعطل الجهاز المركزي (Switch/Hub) تتوقف الشبكة بالكامل.", a: true },
+  { q: "تُستخدم المفاتيح الأجنبية (Foreign Keys) لربط الجداول ببعضها في قواعد البيانات العلائقية.", a: true },
+  { q: "يمكن تكرار قيمة المفتاح الأساسي (Primary Key) في أكثر من سجل داخل نفس الجدول.", a: false },
+  { q: "تُستخدم النماذج (Forms) في قواعد البيانات لتسهيل إدخال البيانات وعرضها للمستخدمين.", a: true },
+  { q: "تُعد وحدة الماكرو (Macro) وسيلة لأتمتة المهام المتكررة في قواعد البيانات.", a: true },
+  { q: "ديدان الإنترنت (Worms) تحتاج دائماً إلى ملف مضيف لكي تعمل وتنتشر.", a: false },
+  { q: "جدار الحماية (Firewall) يقوم بمراقبة والتحكم في حركة البيانات الداخلة والخارجة من الشبكة.", a: true },
+  { q: "التحول المتوازي (Parallel Conversion) يُعد من أقل طرق التحول مخاطرة لكنه أعلى تكلفة.", a: true },
+  { q: "نظام ERP يعتمد على توحيد قاعدة البيانات بين جميع أقسام الشركة.", a: true },
+  { q: "تُعتبر تكلفة تنفيذ نظام ERP ومقاومة التغيير من أهم التحديات التي تواجه المؤسسات.", a: true },
+  { q: "نظم معالجة المعاملات (TPS) تُستخدم بشكل أساسي من قِبل الإدارة العليا للتخطيط الاستراتيجي.", a: false },
+  { q: "الأنظمة المبنية على السحابة (Cloud ERP) تتطلب شراء خوادم محلية ضخمة داخل الشركة.", a: false },
+  { q: "تهدف وظيفة العلاقات العامة إلى تحسين صورة المؤسسة لدى الجمهور الخارجي والداخلي.", a: true },
+  { q: "الأنظمة مفتوحة المصدر (Open Source) لا تسمح أبداً بالتعديل على الكود المصدري الخاص بها.", a: false },
+  { q: "النسخ الاحتياطي الدوري للبيانات (Backup) يقلل من مخاطر فقدان البيانات عند حدوث أعطال.", a: true },
+  { q: "يعمل جهاز Passive Hub على تقوية وإعادة توليد إشارات الشبكة.", a: false },
+  { q: "جهاز Repeater يُستخدم لزيادة المسافة التي يمكن أن تقطعها إشارة الشبكة.", a: true },
+  { q: "طبقة التقديم (Presentation Layer) مسؤولة عن تشفير وضغط البيانات قبل إرسالها.", a: true },
+  { q: "طبقة الجلسة (Session Layer) مسؤولة عن فتح وإدارة وإنهاء جلسات الاتصال بين الأجهزة.", a: true },
+  { q: "تأثير السوط (Bullwhip Effect) يقل كلما زادت مشاركة البيانات بين أعضاء سلسلة الإمداد.", a: true },
+  { q: "يُركز نظام CRM على إدارة علاقات الشركة مع الموردين فقط.", a: false },
+  { q: "يُركز نظام SCM على إدارة تدفق المواد والمعلومات من الموردين حتى العميل النهائي.", a: true },
+  { q: "استخدام صلاحيات RBAC يعني منع كل موظف من الوصول لبيانات خارج نطاق عمله.", a: true }
+];
+
+function showExtraTab(tab) {
+  ['mcq', 'tf'].forEach(t => {
+    document.getElementById('ext-panel-' + t).style.display = (t === tab) ? 'block' : 'none';
+    const btn = document.getElementById('ext-tab-' + t);
+    btn.style.background = (t === tab) ? '#d94e0c' : '#fdece3';
+    btn.style.color = (t === tab) ? '#fff' : '#b83f07';
+  });
+}
+
+function renderExtra() {
+  document.getElementById('ext-mcq-list').innerHTML = extMCQ.map((item, i) => `
+    <div style="margin-bottom:14px;padding:12px;background:#fdf8f2;border:1px solid #e7e1d9;border-radius:10px;">
+      <p style="font-weight:700;margin:0 0 8px 0;">${i + 1}. ${item.q}</p>
+      ${item.options.map((opt, oi) => `
+        <label style="display:block;padding:5px 8px;margin:3px 0;background:#fff;border:1px solid #e7e1d9;border-radius:6px;cursor:pointer;">
+          <input type="radio" name="extm-${i}" value="${oi}" style="margin-left:8px;"> ${opt}
+        </label>
+      `).join('')}
+      <div id="extm-fb-${i}" style="margin-top:6px;font-weight:600;font-size:14px;"></div>
+    </div>
+  `).join('');
+
+  document.getElementById('ext-tf-list').innerHTML = extTF.map((item, i) => `
+    <div style="margin-bottom:10px;padding:12px;background:#fdf8f2;border:1px solid #e7e1d9;border-radius:10px;">
+      <p style="font-weight:700;margin:0 0 8px 0;">${i + 1}. ${item.q}</p>
+      <label style="margin-left:16px;cursor:pointer;"><input type="radio" name="extt-${i}" value="true" style="margin-left:6px;"> صح</label>
+      <label style="cursor:pointer;"><input type="radio" name="extt-${i}" value="false" style="margin-left:6px;"> خطأ</label>
+      <div id="extt-fb-${i}" style="margin-top:6px;font-weight:600;font-size:14px;"></div>
+    </div>
+  `).join('');
+}
+
+function gradeExtMCQ() {
+  let score = 0;
+  extMCQ.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="extm-${i}"]:checked`);
+    const fb = document.getElementById(`extm-fb-${i}`);
+    if (sel && Number(sel.value) === item.answer) {
+      score++;
+      fb.innerHTML = '<span style="color:#15803d;">✔ إجابة صحيحة!</span>';
+    } else {
+      fb.innerHTML = `<span style="color:#b91c1c;">✘ الإجابة الصحيحة: ${item.options[item.answer]}</span>`;
+    }
+  });
+  document.getElementById('ext-mcq-result').innerHTML = `<span style="color:#d94e0c;">نتيجتك: ${score} من ${extMCQ.length}</span>`;
+}
+
+function gradeExtTF() {
+  let score = 0;
+  extTF.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="extt-${i}"]:checked`);
+    const fb = document.getElementById(`extt-fb-${i}`);
+    if (sel && (sel.value === 'true') === item.a) {
+      score++;
+      fb.innerHTML = '<span style="color:#15803d;">✔ إجابة صحيحة!</span>';
+    } else {
+      fb.innerHTML = `<span style="color:#b91c1c;">✘ الإجابة الصحيحة: ${item.a ? 'صح' : 'خطأ'}</span>`;
+    }
+  });
+  document.getElementById('ext-tf-result').innerHTML = `<span style="color:#d94e0c;">نتيجتك: ${score} من ${extTF.length}</span>`;
+}
+
+renderExtra();
+</script>
+  <!-- قسم مراجعة المحاضرة الحادية عشر (22 اختيار + 32 صح وغلط + 11 مقالي) -->
+<section id="lecture11-section" style="max-width:900px;margin:30px auto;padding:20px;background:#fff;border:1px solid #e7e1d9;border-radius:16px;font-family:'Cairo',sans-serif;direction:rtl;">
+  <h2 style="color:#d94e0c;margin-top:0;text-align:center;">مراجعة المحاضرة الحادية عشر — أنظمة معلومات المؤسسات (الفرقة الرابعة)</h2>
+  <p style="color:#6b7280;text-align:center;margin-bottom:20px;">مراجعة شاملة تفاعلية تحتوي على 22 سؤال اختيار من متعدد، 32 سؤال صح وغلط، و11 سؤال مقالي بإجاباتها:</p>
+
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
+    <button type="button" onclick="showL11Tab('mcq')" id="l11-tab-mcq" style="padding:10px 18px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">اختيار من متعدد (22)</button>
+    <button type="button" onclick="showL11Tab('tf')" id="l11-tab-tf" style="padding:10px 18px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">صح أم خطأ (32)</button>
+    <button type="button" onclick="showL11Tab('essay')" id="l11-tab-essay" style="padding:10px 18px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">الأسئلة المقالية (11)</button>
+  </div>
+
+  <!-- تبويب اختيار من متعدد -->
+  <div id="l11-panel-mcq">
+    <div id="l11-mcq-list"></div>
+    <div style="text-align:center;margin-top:20px;">
+      <button type="button" onclick="gradeL11MCQ()" style="padding:12px 30px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-size:16px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">تصحيح أسئلة الاختيار من متعدد</button>
+      <div id="l11-mcq-result" style="margin-top:12px;font-size:18px;font-weight:700;"></div>
+    </div>
+  </div>
+
+  <!-- تبويب صح وغلط -->
+  <div id="l11-panel-tf" style="display:none;">
+    <div id="l11-tf-list"></div>
+    <div style="text-align:center;margin-top:20px;">
+      <button type="button" onclick="gradeL11TF()" style="padding:12px 30px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-size:16px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">تصحيح أسئلة صح أم خطأ</button>
+      <div id="l11-tf-result" style="margin-top:12px;font-size:18px;font-weight:700;"></div>
+    </div>
+  </div>
+
+  <!-- تبويب الأسئلة المقالية -->
+  <div id="l11-panel-essay" style="display:none;">
+    <div id="l11-essay-list"></div>
+  </div>
+</section>
+
+<script>
+const l11MCQ = [
+  { q: "وظيفة رئيسية مكونة من مدخلات ومخرجات وعمليات تشغيل.....", options: ["وظيفة العلاقات العامة", "وظيفة التسويق", "وظيفة الإنتاج", "وظيفة التمويل"], answer: 2 },
+  { q: "مؤسسة تستخدم المواد الأولية من منتج معين تابع لمؤسسة ما من أجل المساهمة في إنتاج منتج جديد لمؤسسة أخرى:", options: ["مؤسسة الإنتاج المشترك", "مؤسسة تكميلية", "مؤسسة فردية", "مؤسسة تنافسية"], answer: 1 },
+  { q: "جعل المعلومات متوفرة للمستخدمين داخل وخارج المنظمة حين طلبها على شكل تقارير:", options: ["نظم المعلومات الإدارية", "نظم معالجة المعاملات", "نظم دعم القرارات", "غير ما سبق"], answer: 1 },
+  { q: "المؤسسات المرتبطة بوجود مشروعات تنافسية:", options: ["مؤسسة الإنتاج المشترك", "مؤسسة تكميلية", "مؤسسة فردية", "مؤسسة تنافسية"], answer: 3 },
+  { q: "أنظمة تساعد على خفض التكاليف والاستجابة بشكل مبسط لاحتياجات العميل:", options: ["أنظمة مفتوحة المصدر", "أنظمة في مكان العمل", "الأنظمة المبنية على السحابة", "البرامج المحلية والسحابية"], answer: 3 },
+  { q: "عدم ممارسة هذه الوظيفة بفاعلية يؤدي إلى عدم نجاح المؤسسة وعدم ضمان استمرارها:", options: ["وظيفة التمويل", "وظيفة الأفراد", "وظيفة التسويق", "وظيفة العلاقات العامة"], answer: 2 },
+  { q: "منظمة تم تأسيسها من أجل تحقيق نوع ما من الأعمال:", options: ["النظام البرامجي", "النظام المؤسسي", "نظم المعلومات", "النظام المهني"], answer: 1 },
+  { q: "تزود المسؤولين بالمعلومات الضرورية مما يساعدهم على أداء وظائفهم الإدارية:", options: ["نظم المعلومات الإدارية", "نظم معالجة المعاملات", "نظم دعم القرارات", "غير ما سبق"], answer: 0 },
+  { q: "مجموعة برامج تستخدم على أجهزة العمل في موقع الشركة الخاص بك:", options: ["أنظمة مفتوحة المصدر", "أنظمة في مكان العمل", "الأنظمة المبنية على السحابة", "غير ما سبق"], answer: 1 },
+  { q: "وظيفة فرعية هدفها تحسين صورة المنشأة لدى الجمهور:", options: ["وظيفة الأفراد", "وظيفة الإنتاج", "وظيفة الشئون القانونية", "وظيفة العلاقات العامة"], answer: 3 },
+  { q: "من عناصر نظم المعلومات:", options: ["المدخلات", "المعدات", "البرامج", "الموارد البشرية"], answer: 0 },
+  { q: "محللو ....... يُستخدمون لمساعدة المؤسسات والشركات في تحسين تجربة المستخدم الخاصة بهم في برامجهم المختلفة:", options: ["الأعمال", "النظام", "أمن المعلومات", "غير ما سبق"], answer: 1 },
+  { q: "من المكونات البرمجية للشبكة:", options: ["Switch", "البروتوكولات", "Routers", "كارت الشبكة"], answer: 1 },
+  { q: "يسمى عنوان كارت الشبكة بـ:", options: ["IP address", "MAC address", "Gateway", "غير ما سبق"], answer: 1 },
+  { q: "جهاز رخيص الثمن يستخدم في إعادة توليد أو تكبير إشارات البيانات على الشبكة:", options: ["Passive hub", "Bridge", "Hybrid Hub", "Active hub"], answer: 3 },
+  { q: "جهاز يرسل البيانات بنظام الـ Broadcasting:", options: ["Router", "Switches", "Hubs", "المودم"], answer: 2 },
+  { q: "يستخدم جهاز ....... كجهاز مركزي في الشبكة المحلية اللاسلكية:", options: ["Access point", "Router", "Repeaters", "Hubs"], answer: 0 },
+  { q: "نوع البيانات في طبقة التطبيقات هو:", options: ["Segment", "Packet", "Frame", "Data"], answer: 3 },
+  { q: "تستخدم طبقة ....... لفتح قناة اتصال بين المرسل والمستقبل:", options: ["التقديم", "التطبيقات", "الجلسة", "النقل"], answer: 2 },
+  { q: "تعتبر طبقة ....... هي حلقة الوصل عند المرسل والمستقبل:", options: ["التطبيقات", "التقديم", "الجلسة", "الفيزيائية"], answer: 0 },
+  { q: "طبقة ....... تقوم بضغط البيانات وتشفيرها:", options: ["التطبيقات", "التقديم", "الجلسة", "Network"], answer: 1 },
+  { q: "يسمح جهاز ....... بإرسال واستقبال المعلومات عبر خطوط الهاتف:", options: ["المودم", "Access point", "Switch", "Hub"], answer: 0 }
+];
+
+const l11TF = [
+  { q: "تعتبر سرعة استجابة النظام من معايير جودة النظام المؤسسي.", a: true },
+  { q: "تعمل التغذية العكسية على تقويم نتائج عمل النظام وتصحيح الأهداف إذا كانت هناك عيوب.", a: true },
+  { q: "يعمل محللو الأعمال على تحسين الكفاءة والإنتاجية بالإضافة إلى تبسيط التوزيع.", a: true },
+  { q: "تعتبر جودة أداء الشبكة والأجهزة الحاسوبية من معايير جودة نظم المعلومات.", a: true },
+  { q: "شبكة خادم عميل هي مجموعة من الحاسبات المتصلة ببعضها بدون سلطة مركزية.", a: false },
+  { q: "تعتبر شبكة MAN أكبر من شبكة LAN وأصغر من شبكة WAN.", a: true },
+  { q: "تعتبر وظيفة الشئون القانونية من الوظائف الفرعية للمؤسسة.", a: true },
+  { q: "المؤسسات التنافسية هي مؤسسات تعتمد على منتجات تشترك مع بعضها بعضاً.", a: false },
+  { q: "مجموعة برامج تستخدم على أجهزة العمل في موقع الشركة الخاص بك هي أنظمة في مكان العمل.", a: true },
+  { q: "أنظمة تتيح إمكانية الوصول في أي وقت ومن أي مكان هي أنظمة مفتوحة المصدر.", a: false },
+  { q: "نظم المعلومات الإدارية تهدف لمساعدة المديرين عند اتخاذهم لقرارات غير بنائية وغير متكررة.", a: false },
+  { q: "مؤسسة الإنتاج المشترك هي مؤسسة تستخدم المواد الأولية من منتج تابع لمؤسسة أخرى لإنتاج منتج جديد.", a: false },
+  { q: "تعتبر وسائل النقل عبر الشبكة من المكونات المادية للشبكة.", a: true },
+  { q: "كابلات الألياف الضوئية سرعتها أقل من الأسلاك المجدولة.", a: false },
+  { q: "كارت الشبكة له رقم مميز مكون من 8 أرقام بنظام Hexadecimal.", a: false },
+  { q: "تستخدم الأجهزة المركزية في الشبكة النجمية لتوصل بها الأجهزة الطرفية.", a: true },
+  { q: "يستطيع جهاز الـ HUB التعرف على الـ MAC address للجهاز وبالتالي يرسل له البيانات مباشرة.", a: false },
+  { q: "يعمل المجمع الخامل كنقطة اتصال بين الأجهزة ولا يقوم بتقوية أو توليد الإشارات.", a: true },
+  { q: "يقوم جهاز الـ Repeater بتكبير حزم البيانات وإعادة إرسالها.", a: true },
+  { q: "يستطيع جهاز الـ switch التعرف على العناوين الفعلية للأجهزة.", a: true },
+  { q: "يعتبر جهاز الـ bridge أفضل من جهاز الـ switch.", a: false },
+  { q: "يستخدم جهاز الـ switch لتمرير البيانات من شبكة إلى أخرى.", a: false },
+  { q: "من خصائص المؤسسة السعي نحو المرونة التشغيلية وزيادة التكاليف.", a: false },
+  { q: "من أهداف المنظمة زيادة الأرباح بحيث تتجاوز تكلفة الإنتاج سعر البيع.", a: false },
+  { q: "يعمل نظام تخطيط موارد المؤسسات من خلال توزيع العمليات بين الأقسام دون دمجها في نظام واحد.", a: false },
+  { q: "في الشبكة ذات الهيكل الحلقي تتصل جميع الأجهزة بكابل رئيسي واحد ينتهي عند نقاط طرفية.", a: false },
+  { q: "تعتمد تقنية FDDI في الوصول إلى الشبكة على طريقة الوصول Token passing.", a: true },
+  { q: "تعد تكلفة هيئة التشبيك مرتفعة بسبب العدد الكبير من الكابلات المستخدمة.", a: true },
+  { q: "تُعد المعالجة أحد مكونات نظم المعلومات.", a: false },
+  { q: "تؤدي الفيروسات إلى زيادة أحجام الملفات.", a: true },
+  { q: "يُعد إجراء نسخ احتياطي للملفات أحد سياسات الأمان في أنظمة قواعد البيانات.", a: true },
+  { q: "يُعتبر النموذج الهرمي أكثر كفاءة من النموذج الشبكي.", a: false }
+];
+
+const l11Essays = [
+  { q: "أذكر ثلاث تحديات تواجه نظام تخطيط موارد المؤسسات (ERP)؟", a: "1) تكلفة التنفيذ — 2) اختيار النظام المناسب — 3) مقاومة التغيير." },
+  { q: "وضح مكونات وظيفة الإنتاج للمؤسسة.", a: "المدخلات، المخرجات، عمليات التشغيل، والمعلومات المرتدة." },
+  { q: "اذكر أنواع أنظمة تخطيط موارد المؤسسات.", a: "أنظمة في مكان العمل، أنظمة مفتوحة المصدر، الأنظمة المبنية على السحابة، والبرامج المحلية والسحابية." },
+  { q: "اذكر عناصر نظم المعلومات.", a: "المدخلات، المخرجات، المعالجة، الرقابة، والتغذية العكسية." },
+  { q: "اذكر أنواع نظم إدارة قواعد البيانات.", a: "قواعد البيانات العلائقية، قواعد البيانات الشبكية، وقواعد البيانات الهرمية." },
+  { q: "اذكر الوظائف الأساسية والفرعية للمؤسسة مع ذكر أهمية الوظائف الفرعية.", a: "الأساسية: الإنتاج، التسويق، التمويل. الفرعية (هدفها تخفيف عبء العمل الملقى على الوظائف الأساسية): الأفراد، العلاقات العامة، الشؤون القانونية." },
+  { q: "اذكر بروتوكولات الطبقة الرابعة مع استخدام كل بروتوكول.", a: "UDP: لنقل الفيديو (البث المباشر) — TCP: لنقل البيانات مثل الملفات أو البريد الإلكتروني." },
+  { q: "اذكر بروتوكولات الطبقات السابعة والسادسة والخامسة مع الشرح.", a: "FTP: لنقل الملفات — HTTP: للنصوص التشعبية — SMTP: للبريد الإلكتروني — DNS: لتبديل اسم الموقع بعنوان الـ IP المناظر له." },
+  { q: "ما هي العناصر الأساسية لقواعد البيانات؟", a: "الجداول، الاستعلامات، النماذج، التقارير، وحدة الماكرو، والوحدات النمطية." },
+  { q: "ما هي أنواع البرمجيات الخبيثة؟", a: "الفيروسات، ديدان الإنترنت، أحصنة طروادة، والباب الخلفي." },
+  { q: "ما هي مكونات نظم قواعد البيانات؟", a: "المكونات المادية، المكونات البرمجية، المستخدمون، الإجراءات، والبيانات." }
+];
+
+function showL11Tab(tab) {
+  ['mcq', 'tf', 'essay'].forEach(t => {
+    document.getElementById('l11-panel-' + t).style.display = (t === tab) ? 'block' : 'none';
+    const btn = document.getElementById('l11-tab-' + t);
+    btn.style.background = (t === tab) ? '#d94e0c' : '#fdece3';
+    btn.style.color = (t === tab) ? '#fff' : '#b83f07';
+  });
+}
+
+function renderL11() {
+  document.getElementById('l11-mcq-list').innerHTML = l11MCQ.map((item, i) => `
+    <div style="margin-bottom:14px;padding:12px;background:#fdf8f2;border:1px solid #e7e1d9;border-radius:10px;">
+      <p style="font-weight:700;margin:0 0 8px 0;">${i + 1}. ${item.q}</p>
+      ${item.options.map((opt, oi) => `
+        <label style="display:block;padding:5px 8px;margin:3px 0;background:#fff;border:1px solid #e7e1d9;border-radius:6px;cursor:pointer;">
+          <input type="radio" name="l11m-${i}" value="${oi}" style="margin-left:8px;"> ${opt}
+        </label>
+      `).join('')}
+      <div id="l11m-fb-${i}" style="margin-top:6px;font-weight:600;font-size:14px;"></div>
+    </div>
+  `).join('');
+
+  document.getElementById('l11-tf-list').innerHTML = l11TF.map((item, i) => `
+    <div style="margin-bottom:10px;padding:12px;background:#fdf8f2;border:1px solid #e7e1d9;border-radius:10px;">
+      <p style="font-weight:700;margin:0 0 8px 0;">${i + 1}. ${item.q}</p>
+      <label style="margin-left:16px;cursor:pointer;"><input type="radio" name="l11t-${i}" value="true" style="margin-left:6px;"> صح</label>
+      <label style="cursor:pointer;"><input type="radio" name="l11t-${i}" value="false" style="margin-left:6px;"> خطأ</label>
+      <div id="l11t-fb-${i}" style="margin-top:6px;font-weight:600;font-size:14px;"></div>
+    </div>
+  `).join('');
+
+  document.getElementById('l11-essay-list').innerHTML = l11Essays.map((item, i) => `
+    <details style="margin-bottom:10px;padding:12px;background:#fdf8f2;border:1px solid #e7e1d9;border-radius:10px;">
+      <summary style="font-weight:700;cursor:pointer;color:#1f2428;">${i + 1}. ${item.q}</summary>
+      <p style="margin:10px 0 0 0;color:#b83f07;font-weight:600;line-height:1.7;">الإجابة: ${item.a}</p>
+    </details>
+  `).join('');
+}
+
+function gradeL11MCQ() {
+  let score = 0;
+  l11MCQ.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="l11m-${i}"]:checked`);
+    const fb = document.getElementById(`l11m-fb-${i}`);
+    if (sel && Number(sel.value) === item.answer) {
+      score++;
+      fb.innerHTML = '<span style="color:#15803d;">✔ إجابة صحيحة!</span>';
+    } else {
+      fb.innerHTML = `<span style="color:#b91c1c;">✘ الإجابة الصحيحة: ${item.options[item.answer]}</span>`;
+    }
+  });
+  document.getElementById('l11-mcq-result').innerHTML = `<span style="color:#d94e0c;">نتيجتك: ${score} من ${l11MCQ.length}</span>`;
+}
+
+function gradeL11TF() {
+  let score = 0;
+  l11TF.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="l11t-${i}"]:checked`);
+    const fb = document.getElementById(`l11t-fb-${i}`);
+    if (sel && (sel.value === 'true') === item.a) {
+      score++;
+      fb.innerHTML = '<span style="color:#15803d;">✔ إجابة صحيحة!</span>';
+    } else {
+      fb.innerHTML = `<span style="color:#b91c1c;">✘ الإجابة الصحيحة: ${item.a ? 'صح' : 'خطأ'}</span>`;
+    }
+  });
+  document.getElementById('l11-tf-result').innerHTML = `<span style="color:#d94e0c;">نتيجتك: ${score} من ${l11TF.length}</span>`;
+}
+
+renderL11();
+</script>
 </body>
   <!-- شريط التنقل بين الرئيسية والاختبارات -->
 <div style="display:flex;gap:12px;justify-content:center;padding:15px;background:#fff;border-bottom:2px solid #e7e1d9;position:sticky;top:0;z-index:1000;font-family:'Cairo',sans-serif;direction:rtl;">
