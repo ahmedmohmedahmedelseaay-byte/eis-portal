@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة أنظمة معلومات المؤسسات - شرح، اختبار، ولوحة إدارة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Firebase SDK (يعمل مباشرة بدون npm) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --bg: #fdf8f2;
+      --card: #ffffff;
+      --primary: #d94e0c;
+      --primary-dark: #b83f07;
+      --primary-soft: #fdece3;
+      --text: #1f2428;
+      --muted: #6b7280;
+      --border: #e7e1d9;
+      --amber: #f59e0b;
+      --amber-soft: #fef6e0;
+      --green: #0f9d68;
+      --green-soft: #e6f7f0;
+      --red: #dc2626;
+      --red-soft: #fdecec;
+      --shadow: 0 10px 30px rgba(217, 78, 12, 0.07);
+    }
+
+    body.dark-mode {
+      --bg: #121212;
+      --card: #1e1e1e;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2e2e2e;
+      --primary-soft: #3a1d11;
+      --amber-soft: #33270d;
+      --green-soft: #0f2e22;
+      --red-soft: #3b1515;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .sync-badge.offline { background: var(--amber-soft); color: #a16207; }
+
+    /* شاشة تسجيل الدخول */
+    .auth-screen {
+      max-width: 420px;
+      margin: 50px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .auth-screen h1 { margin: 0 0 6px; font-size: 24px; color: var(--primary); font-weight: 800; }
+    .auth-screen p { margin: 0 0 22px; font-size: 13px; color: var(--muted); }
+    .auth-tabs {
+      display: flex;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+    .auth-tabs button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .auth-tabs button.active { background: var(--primary); color: #fff; }
+    .input-group { text-align: right; margin-bottom: 14px; }
+    .input-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .input-group input, .input-group select, .input-group textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .input-group input:focus, .input-group textarea:focus { border-color: var(--primary); }
+    .auth-submit {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .auth-msg { margin-top: 12px; font-size: 13px; font-weight: 700; min-height: 20px; }
+
+    /* الشريط العلوي */
+    #mainApp { display: none; }
+    .top-bar {
+      max-width: 1120px;
+      margin: 0 auto 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .mode-bar {
+      display: flex;
+      gap: 6px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .mode-btn.active { background: var(--primary); color: #fff; }
+    .user-chip { font-size: 13px; font-weight: 800; color: var(--primary); padding: 0 10px; }
+
+    .app-shell { max-width: 1120px; margin: 0 auto; transition: all 0.3s ease; }
+    .app-shell.mobile-mode {
+      max-width: 410px;
+      background: #1a1a1a;
+      padding: 14px;
+      border-radius: 38px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+    }
+    .app-shell.mobile-mode .inner-screen {
+      background: var(--bg);
+      border-radius: 26px;
+      padding: 14px;
+      min-height: 700px;
+      overflow: hidden;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 6px;
+    }
+    .summary-view, .essay-view, .admin-view { display: none; flex-direction: column; gap: 16px; }
+    .summary-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .summary-nav a {
+      background: var(--primary-soft);
+      color: var(--primary);
+      text-decoration: none;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+    }
+    .summary-card h2 {
+      margin: 0 0 12px;
+      color: var(--primary);
+      font-size: 20px;
+      font-weight: 800;
+      border-bottom: 2px solid var(--primary-soft);
+      padding-bottom: 8px;
+    }
+    .summary-card ul { margin: 0 0 12px; padding-right: 22px; line-height: 1.9; font-size: 14px; }
+    .note-box {
+      background: var(--amber-soft);
+      border-right: 4px solid var(--amber);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      margin: 12px 0;
+    }
+
+    .essay-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+    }
+    .essay-ans {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--green-soft);
+      border-right: 4px solid var(--green);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    /* لوحة الإدارة */
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .admin-q-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 8px;
+      background: var(--bg);
+      flex-wrap: wrap;
+    }
+    .btn-sm { border: none; padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-danger { background: var(--red-soft); color: var(--red); }
+
+    /* الاختبار */
+    .quiz-layout { display: grid; grid-template-columns: 1fr 290px; gap: 20px; align-items: start; }
+    .app-shell.mobile-mode .quiz-layout { grid-template-columns: 1fr; }
+    @media (max-width: 820px) { .quiz-layout { grid-template-columns: 1fr; } }
+
+    .sidebar {
+      background: linear-gradient(180deg, #e05612 0%, #c84409 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 22px 18px;
+      box-shadow: var(--shadow);
+    }
+    .sidebar-title { font-size: 18px; font-weight: 800; margin: 0 0 2px; text-align: center; }
+    .sidebar-sub { font-size: 12px; opacity: 0.9; text-align: center; margin: 0 0 14px; }
+    .timer-box { background: rgba(255,255,255,0.18); border-radius: 12px; padding: 8px; text-align: center; font-weight: 800; font-size: 15px; margin-bottom: 14px; }
+    .subject-box { background: #fff; color: var(--primary); border-radius: 18px; padding: 12px; text-align: center; margin-bottom: 16px; }
+    .q-map { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 14px; }
+    .q-node { aspect-ratio: 1; border: none; border-radius: 9px; background: #8f3006; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .q-node.answered { background: #f29d5e; color: #fff; }
+    .q-node.flagged { background: #facc15; color: #5c3a00; }
+    .q-node.current { background: #fff; color: var(--primary); box-shadow: 0 0 0 3px rgba(255,255,255,0.45); }
+    .finish-btn { width: 100%; background: #fff; color: var(--primary); border: none; padding: 12px; border-radius: 14px; font-weight: 800; cursor: pointer; }
+
+    .main-area { display: flex; flex-direction: column; gap: 14px; }
+    .progress-header { display: flex; justify-content: space-between; align-items: flex-end; }
+    .progress-header h2 { margin: 0; font-size: 22px; font-weight: 800; }
+    .progress-header p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .progress-track { height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+
+    .q-card { background: var(--card); border-radius: 24px; padding: 28px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+    .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 8px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 99px; }
+    .badge-type { background: var(--primary-soft); color: var(--primary); }
+    .badge-topic { background: rgba(107,114,128,0.12); color: var(--text); }
+    .flag-btn { background: var(--amber-soft); color: #a16207; border: 1px solid #f59e0b; padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .flag-btn.active { background: #f59e0b; color: #fff; }
+    .q-text { font-size: 19px; font-weight: 800; line-height: 1.6; margin: 0 0 20px; }
+    .options-list { display: flex; flex-direction: column; gap: 11px; }
+    .option-btn {
+      display: flex; align-items: center; gap: 14px; width: 100%; text-align: right;
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 13px 16px; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--text);
+    }
+    .option-btn.selected { background: var(--primary-soft); border-color: var(--primary); }
+    .opt-letter { width: 30px; height: 30px; border-radius: 9px; background: rgba(107,114,128,0.14); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+    .option-btn.selected .opt-letter { background: var(--primary); color: #fff; }
+
+    .nav-bar { display: flex; justify-content: space-between; margin-top: 6px; }
+    .nav-btn { border: none; border-radius: 14px; padding: 12px 24px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-prev { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+    .btn-prev:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-next { background: var(--primary); color: #fff; }
+
+    .result-view { display: none; flex-direction: column; gap: 18px; }
+    .result-hero {
+      background: linear-gradient(135deg, #e05612 0%, #c84409 100%);
+      color: #fff; border-radius: 24px; padding: 26px 32px;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .score-circle { width: 112px; height: 112px; background: #fff; color: var(--primary); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+    .score-circle .pct { font-size: 28px; font-weight: 800; line-height: 1; }
+    .score-circle .frac { font-size: 12px; color: #6b7280; font-weight: 700; margin-top: 4px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .stat-card { background: var(--card); border-radius: 18px; padding: 16px; text-align: center; border: 1px solid var(--border); }
+    .stat-card .num { font-size: 24px; font-weight: 800; }
+    .stat-card .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .topics-card { background: var(--card); border-radius: 20px; padding: 20px 24px; border: 1px solid var(--border); }
+    .topic-row { margin-bottom: 12px; }
+    .topic-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .topic-bar-bg { height: 10px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .topic-bar-fill { height: 100%; border-radius: 99px; }
+    .result-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .filter-bar { display: none; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .review-list { display: none; flex-direction: column; gap: 12px; }
+    .review-item { background: var(--card); border-radius: 18px; padding: 18px; border: 1px solid var(--border); }
+    .review-item.correct { border-right: 5px solid var(--green); }
+    .review-item.wrong { border-right: 5px solid var(--red); }
+    .why-box { margin-top: 10px; background: var(--amber-soft); border: 1px solid #f59e0b; border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <div class="auth-screen" id="authScreen">
+    <h1>أنظمة معلومات المؤسسات</h1>
+    <p>سجّل دخولك أو أنشئ حساباً جديداً (المدير: admin / admin123)</p>
+    <div style="margin-bottom:14px;"><span class="sync-badge" id="syncBadgeAuth">🟢 متصل بـ Firebase</span></div>
+
+    <div class="auth-tabs">
+      <button class="active" id="loginTabBtn" onclick="setAuthMode('login')">تسجيل الدخول</button>
+      <button id="registerTabBtn" onclick="setAuthMode('register')">حساب جديد</button>
+    </div>
+
+    <div class="input-group">
+      <label for="authUser">اسم المستخدم (Username)</label>
+      <input type="text" id="authUser" placeholder="مثال: ahmed2026" />
+    </div>
+    <div class="input-group">
+      <label for="authPass">كلمة المرور (Password)</label>
+      <input type="password" id="authPass" placeholder="••••••" />
+    </div>
+    <button class="auth-submit" id="authSubmitBtn" onclick="handleAuth()">دخول</button>
+    <div class="auth-msg" id="authMsg"></div>
+  </div>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="mainApp">
+    <div class="top-bar">
+      <div class="mode-bar">
+        <span class="user-chip" id="welcomeUser">👤</span>
+        <span class="sync-badge" id="syncBadgeMain">🟢 أونلاين</span>
+        <button class="mode-btn" onclick="logout()" style="color:var(--red);">خروج</button>
+      </div>
+      <div class="mode-bar">
+        <button class="mode-btn active" id="tabSummary" onclick="switchTab('summary')">📚 الشرح المُفصّل</button>
+        <button class="mode-btn" id="tabEssay" onclick="switchTab('essay')">✍️ الأسئلة المقالية</button>
+        <button class="mode-btn" id="tabQuiz" onclick="switchTab('quiz')">📝 الاختبار (<span id="quizCountLbl">12</span> سؤال)</button>
+        <button class="mode-btn" id="tabAdmin" onclick="switchTab('admin')" style="display:none;">⚙️ لوحة الإدارة</button>
+      </div>
+      <div class="mode-bar">
+        <button class="mode-btn active" onclick="setMode('desktop', this)">💻 كمبيوتر</button>
+        <button class="mode-btn" onclick="setMode('mobile', this)">📱 تلفون</button>
+        <button class="mode-btn" id="darkBtn" onclick="toggleDark()">🌙 ليلي</button>
+      </div>
+    </div>
+
+    <div class="app-shell" id="appShell">
+      <div class="inner-screen">
+
+        <!-- قسم الشرح المفصل -->
+        <div class="summary-view" id="summaryView" style="display:flex;">
+          <input type="text" class="search-box" id="searchSummary" placeholder="🔍 ابحث داخل الشرح (مثال: OSI أو Access أو ERP)..." oninput="filterSummary()" />
+          <div class="summary-nav">
+            <a href="#ch1">الفصل 1: النظام المؤسسي و ERP</a>
+            <a href="#ch2">الفصل 2: نظم المعلومات</a>
+            <a href="#ch3">الفصل 3: الشبكات و OSI</a>
+            <a href="#ch4">الفصل 4: أمن المعلومات</a>
+            <a href="#ch5">الفصل 5: قواعد البيانات (Access)</a>
+          </div>
+          <div class="summary-card" id="ch1">
+            <h2>الفصل الأول: النظام المؤسسي وتخطيط موارد المؤسسات (ERP)</h2>
+            <p>منظمة تأسست لتحقيق نوع من الأعمال، وتهدف إلى: تطوير الإنتاج، تقليل التكاليف، تطوير الأرباح، المنافسة، ودعم قيمة الأسهم.</p>
+            <ul>
+              <li><b>الوظائف الأساسية:</b> الإنتاج (مدخلات ← عمليات تشغيل ← مخرجات)، التسويق، والتمويل.</li>
+              <li><b>الوظائف الفرعية:</b> الأفراد، الشؤون القانونية، والعلاقات العامة.</li>
+              <li><b>نظم المعلومات:</b> TPS (تقارير عند الطلب)، MIS (تخطيط ورقابة)، DSS (قرارات غير بنائية وغير متكررة).</li>
+              <li><b>نظام ERP:</b> برمجيات متكاملة توحد إدارة الأقسام في نظام واحد.</li>
+            </ul>
+          </div>
+          <div class="summary-card" id="ch2">
+            <h2>الفصل الثاني: نظم المعلومات</h2>
+            <ul>
+              <li><b>عناصر النظام:</b> المدخلات، المعالجة، المخرجات، الرقابة، والتغذية العكسية.</li>
+              <li><b>مكونات النظام:</b> المعدات، البرامج، البيانات، الاتصالات، والموارد البشرية.</li>
+            </ul>
+          </div>
+          <div class="summary-card" id="ch3">
+            <h2>الفصل الثالث: شبكات معلومات المؤسسات</h2>
+            <div class="note-box"><b>الترتيب الجغرافي:</b> PAN &lt; LAN &lt; CAN &lt; MAN &lt; WAN (بالإضافة إلى SAN و EPN).</div>
+            <ul>
+              <li><b>الهيئة المنطقية:</b> Ethernet (CSMA/CD) • Token Ring و FDDI (Token Passing) • Wireless (CSMA/CA).</li>
+              <li><b>طبقات OSI:</b> (7-5) Data ← (4) Segment ← (3) Packets ← (2) Frames ← (1) Bits.</li>
+            </ul>
+          </div>
+          <div class="summary-card" id="ch4">
+            <h2>الفصل الرابع: أمن معلومات المؤسسات</h2>
+            <ul>
+              <li><b>العناصر:</b> السرية، التحقق من الهوية، سلامة المحتوى، استمرارية الخدمة، عدم الإنكار.</li>
+              <li><b>مراحل تصميم الأمن:</b> الوقاية ← الكشف ← الردع ← استعادة الأجزاء المفقودة ← الإبطال وإعادة الإنتاج.</li>
+            </ul>
+          </div>
+          <div class="summary-card" id="ch5">
+            <h2>الفصل الخامس: قواعد البيانات (Microsoft Access)</h2>
+            <ul>
+              <li><b>العناصر:</b> الجداول، الاستعلامات، النماذج، التقارير، الماكرو، والوحدات النمطية.</li>
+              <li><b>الأنواع:</b> الهرمية، الشبكية (تسمح للفرع بأكثر من أصل)، العلائقية (الأكثر انتشاراً).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- قسم الأسئلة المقالية -->
+        <div class="essay-view" id="essayView">
+          <div class="essay-item">
+            <strong>1. اذكر الوظائف الأساسية والوظائف الفرعية للمؤسسة.</strong><br>
+            <button class="mode-btn active" style="margin-top:8px;" onclick="toggleEssay(this)">إظهار / إخفاء الإجابة</button>
+            <div class="essay-ans"><b>الأساسية:</b> الإنتاج، التسويق، التمويل. <b>الفرعية:</b> الأفراد، الشؤون القانونية، العلاقات العامة.</div>
+          </div>
+          <div class="essay-item">
+            <strong>2. اذكر عناصر تصميم نظام الأمن بالترتيب.</strong><br>
+            <button class="mode-btn active" style="margin-top:8px;" onclick="toggleEssay(this)">إظهار / إخفاء الإجابة</button>
+            <div class="essay-ans">1. الوقاية — 2. الكشف — 3. الردع — 4. استعادة الأجزاء المفقودة — 5. الإبطال وإعادة الإنتاج.</div>
+          </div>
+        </div>
+
+        <!-- لوحة الإدارة -->
+        <div class="admin-view" id="adminView">
+          <div class="summary-card">
+            <h2>إضافة سؤال جديد للبنك (يتحدث لايف للكل)</h2>
+            <div class="admin-grid">
+              <div class="input-group">
+                <label>نوع السؤال</label>
+                <select id="admType" onchange="toggleAdmOptions()">
+                  <option value="اختيار من متعدد">اختيار من متعدد</option>
+                  <option value="صح أم خطأ">صح أم خطأ</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>الفصل / الموضوع</label>
+                <input type="text" id="admTopic" value="النظام المؤسسي و ERP" />
+              </div>
+            </div>
+            <div class="input-group">
+              <label>نص السؤال</label>
+              <textarea id="admText" rows="2" placeholder="اكتب السؤال هنا..."></textarea>
+            </div>
+            <div id="admMcqWrap" class="admin-grid">
+              <div class="input-group"><label>اختيار 1 (أ)</label><input id="admOpt0" type="text" /></div>
+              <div class="input-group"><label>اختيار 2 (ب)</label><input id="admOpt1" type="text" /></div>
+              <div class="input-group"><label>اختيار 3 (ج)</label><input id="admOpt2" type="text" /></div>
+              <div class="input-group"><label>اختيار 4 (د)</label><input id="admOpt3" type="text" /></div>
+            </div>
+            <div class="admin-grid">
+              <div class="input-group">
+                <label>رقم الإجابة الصحيحة</label>
+                <select id="admCorrect">
+                  <option value="0">1 (أ / صح)</option>
+                  <option value="1">2 (ب / خطأ)</option>
+                  <option value="2">3 (ج)</option>
+                  <option value="3">4 (د)</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label>شرح الإجابة (ليه؟)</label>
+                <input type="text" id="admWhy" placeholder="اشرح سبب اختيار الإجابة..." />
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="nav-btn btn-next" onclick="addQuestion()">➕ إضافة السؤال لايف</button>
+              <button class="nav-btn btn-prev" onclick="exportData()">📥 تصدير نسخة احتياطية (JSON)</button>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <h2>إدارة الطلاب والدرجات (<span id="admUsersCount">0</span>)</h2>
+            <div id="admUsersList">جاري التحميل...</div>
+          </div>
+
+          <div class="summary-card">
+            <h2>إدارة بنك الأسئلة (<span id="admQCount">0</span>)</h2>
+            <div id="admQList"></div>
+          </div>
+        </div>
+
+        <!-- قسم الاختبار -->
+        <div class="quiz-layout" id="quizView" style="display:none;">
+          <div class="main-area">
+            <div class="progress-header">
+              <div><h2 id="qCounter">سؤال 1</h2><p id="answeredCount"></p></div>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="q-card">
+              <div class="q-meta">
+                <div class="badges"><span class="badge badge-type" id="qTypeBadge"></span><span class="badge badge-topic" id="qTopicBadge"></span></div>
+                <button class="flag-btn" id="flagBtn" onclick="toggleFlag()">🚩 علّم للمراجعة</button>
+              </div>
+              <div class="q-text" id="qText"></div>
+              <div class="options-list" id="optionsList"></div>
+            </div>
+            <div class="nav-bar">
+              <button class="nav-btn btn-prev" id="prevBtn" onclick="move(-1)">السابق</button>
+              <button class="nav-btn btn-next" id="nextBtn" onclick="move(1)">التالي</button>
+            </div>
+          </div>
+          <aside class="sidebar">
+            <h3 class="sidebar-title">المراجعة الشاملة</h3>
+            <p class="sidebar-sub">الفصول 1 - 5</p>
+            <div class="timer-box" id="timerBox">⏱️ 00:00</div>
+            <div class="subject-box"><div class="label">المادة</div><div class="name">أنظمة معلومات المؤسسات</div></div>
+            <div class="q-map" id="qMap"></div>
+            <button class="finish-btn" onclick="confirmFinish()">إنهاء الاختبار</button>
+          </aside>
+        </div>
+
+        <!-- شاشة النتيجة -->
+        <div class="result-view" id="resultView">
+          <div class="result-hero">
+            <div class="hero-msg"><h1 id="resultHeadline"></h1><p id="resultSub"></p></div>
+            <div class="score-circle"><div class="pct" id="scorePct">0%</div><div class="frac" id="scoreFrac">0/0</div></div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="num" style="color:var(--green)" id="statCorrect">0</div><div class="lbl">صحيحة</div></div>
+            <div class="stat-card"><div class="num" style="color:var(--red)" id="statWrong">0</div><div class="lbl">خاطئة</div></div>
+            <div class="stat-card"><div class="num" style="color:var(--primary)" id="statTime">00:00</div><div class="lbl">الوقت</div></div>
+          </div>
+          <div class="topics-card"><h3>أداؤك حسب الفصل</h3><div id="topicsBreakdown"></div></div>
+          <div class="topics-card"><h3>سجل محاولاتك</h3><div id="historyList" style="font-size:13.5px; line-height:1.9;"></div></div>
+          <div class="result-actions">
+            <button class="nav-btn btn-next" onclick="toggleReview()">مراجعة الإجابات</button>
+            <button class="nav-btn btn-prev" onclick="restartQuiz()">إعادة الاختبار</button>
+          </div>
+          <div class="filter-bar" id="filterBar">
+            <button class="mode-btn active" onclick="filterReview('all', this)">الكل</button>
+            <button class="mode-btn" onclick="filterReview('wrong', this)">الخاطئة فقط</button>
+            <button class="mode-btn" onclick="filterReview('flagged', this)">المُعلّمة</button>
+          </div>
+          <div class="review-list" id="reviewList"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== إعدادات Firebase الخاصة بك =====
+    const firebaseConfig = {
+      apiKey: "AIzaSyCSwR-jUuFNbhbHqPDeUjHyUy_WCuR6ujQ",
+      authDomain: "ahmed-----mahmod.firebaseapp.com",
+      projectId: "ahmed-----mahmod",
+      storageBucket: "ahmed-----mahmod.firebasestorage.app",
+      messagingSenderId: "539551521469",
+      appId: "1:539551521469:web:9ba67b611b14b737b9b5d4",
+      measurementId: "G-6S678MMNP7"
+    };
+
+    let db = null;
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+    } catch (e) {
+      console.warn('Firebase fallback to local:', e);
+    }
+
+    // ===== بيانات المدير =====
+    const ADMIN_USER = 'admin';
+    const ADMIN_PASS = 'admin123';
+
+    const DEFAULT_QUESTIONS = [
+      { type: 'اختيار من متعدد', topic: 'النظام المؤسسي و ERP', text: 'وظيفة رئيسية مكونة من مدخلات ومخرجات وعمليات تشغيل:', options: ['وظيفة العلاقات العامة', 'وظيفة التسويق', 'وظيفة الإنتاج', 'وظيفة التمويل'], correct: 2, why: 'وظيفة الإنتاج تعمل كنظام: مدخلات ← عمليات تشغيل ← مخرجات.' },
+      { type: 'اختيار من متعدد', topic: 'النظام المؤسسي و ERP', text: 'مؤسسة تستخدم المواد الأولية من منتج تابع لمؤسسة أخرى لإنتاج منتج جديد:', options: ['مؤسسة الإنتاج المشترك', 'مؤسسة تكميلية', 'مؤسسة فردية', 'مؤسسة تنافسية'], correct: 1, why: 'المؤسسات التكميلية تستفيد من مخرجات مؤسسة أخرى كمواد أولية.' },
+      { type: 'اختيار من متعدد', topic: 'النظام المؤسسي و ERP', text: 'تزود المسؤولين بالمعلومات الضرورية لأداء وظائفهم الإدارية (التخطيط والرقابة):', options: ['نظم المعلومات الإدارية', 'نظم معالجة المعاملات', 'نظم دعم القرارات', 'غير ما سبق'], correct: 0, why: 'نظم المعلومات الإدارية (MIS) تختص بالتخطيط والرقابة.' },
+      { type: 'صح أم خطأ', topic: 'النظام المؤسسي و ERP', text: 'تعتبر وظيفة الشؤون القانونية من الوظائف الفرعية للمؤسسة.', options: ['صح', 'خطأ'], correct: 0, why: 'الوظائف الفرعية: الأفراد، الشؤون القانونية، والعلاقات العامة.' },
+      { type: 'اختيار من متعدد', topic: 'نظم المعلومات', text: 'من عناصر نظم المعلومات الأساسية:', options: ['المدخلات', 'الموارد البشرية', 'المعدات', 'البرامج'], correct: 0, why: 'العناصر: مدخلات، معالجة، مخرجات، رقابة، وتغذية عكسية.' },
+      { type: 'صح أم خطأ', topic: 'نظم المعلومات', text: 'تعمل التغذية العكسية على تقويم نتائج عمل النظام وتصحيح الأهداف.', options: ['صح', 'خطأ'], correct: 0, why: 'التغذية العكسية تقوّم النتائج وتصحح الأهداف.' },
+      { type: 'اختيار من متعدد', topic: 'الشبكات', text: 'شبكة توجد في المكاتب المحدودة أو النزل السكنية ويديرها شخص واحد:', options: ['WAN', 'MAN', 'PAN', 'LAN'], correct: 2, why: 'PAN هي أصغر شبكة ويديرها شخص واحد.' },
+      { type: 'اختيار من متعدد', topic: 'الشبكات', text: 'تستخدم تقنية Wireless طريقة وصول:', options: ['Token passing', 'CSMA/CA', 'CSMA/CD', 'غير ما سبق'], correct: 1, why: 'Wireless تستخدم CSMA/CA لتجنب التصادم.' },
+      { type: 'اختيار من متعدد', topic: 'الشبكات', text: 'نوع البيانات في طبقة التطبيقات (Application Layer) في نموذج OSI هو:', options: ['Data', 'Frame', 'Packet', 'Segment'], correct: 0, why: 'الطبقات 5 و6 و7 بياناتها Data.' },
+      { type: 'اختيار من متعدد', topic: 'أمن المعلومات', text: 'عبارة عن الثغرات الموجودة بقصد أو غير قصد في أنظمة التشغيل:', options: ['الفيروسات', 'أحصنة طروادة', 'ديدان الإنترنت', 'الباب الخلفي'], correct: 3, why: 'الباب الخلفي (Backdoor) ثغرات في أنظمة التشغيل.' },
+      { type: 'اختيار من متعدد', topic: 'قواعد البيانات', text: 'نظم إدارة قواعد البيانات التي تسمح للفرع بأن يكون له أكثر من أصل واحد:', options: ['الهرمية', 'الشبكية', 'العلائقية', 'غير ما سبق'], correct: 1, why: 'النموذج الشبكي يسمح للفرع بأكثر من أصل.' },
+      { type: 'اختيار من متعدد', topic: 'قواعد البيانات', text: 'تعتبر ....... أقوى من وحدات الماكرو وأكثر تعقيداً في الكتابة:', options: ['التقارير', 'النماذج', 'الوحدات النمطية', 'الجداول'], correct: 2, why: 'الوحدات النمطية تُكتب بلغة Access Basic.' }
+    ];
+
+    let questions = JSON.parse(localStorage.getItem('eis_questions') || 'null') || [...DEFAULT_QUESTIONS];
+    let usersCache = JSON.parse(localStorage.getItem('eis_users') || '{}');
+    let authMode = 'login';
+    let currentUser = localStorage.getItem('eis_current_user') || null;
+    let currentIndex = 0;
+    let answers = Array(questions.length).fill(null);
+    let flagged = Array(questions.length).fill(false);
+    let secondsElapsed = 0;
+    let timerInterval = null;
+
+    function setSyncStatus(online) {
+      ['syncBadgeAuth', 'syncBadgeMain'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('offline', !online);
+        el.textContent = online ? '🟢 متصل بـ Firebase' : '🟠 وضع محلي (Local)';
+      });
+    }
+
+    // مزامنة لايف من Firestore
+    if (db) {
+      db.collection('eis_config').doc('questions').onSnapshot(doc => {
+        setSyncStatus(true);
+        if (doc.exists && Array.isArray(doc.data().list)) {
+          questions = doc.data().list;
+          localStorage.setItem('eis_questions', JSON.stringify(questions));
+        } else {
+          db.collection('eis_config').doc('questions').set({ list: questions }).catch(() => {});
+        }
+        document.getElementById('quizCountLbl').textContent = questions.length;
+        if (answers.length !== questions.length) {
+          answers = Array(questions.length).fill(null);
+          flagged = Array(questions.length).fill(false);
+        }
+        if (currentUser === ADMIN_USER) renderAdmin();
+      }, () => setSyncStatus(false));
+
+      db.collection('eis_users').onSnapshot(snap => {
+        const map = {};
+        snap.forEach(d => { map[d.id] = d.data(); });
+        usersCache = map;
+        localStorage.setItem('eis_users', JSON.stringify(map));
+        if (currentUser === ADMIN_USER) renderAdmin();
+      }, () => {});
+    } else {
+      setSyncStatus(false);
+    }
+
+    async function saveQuestions(qs) {
+      questions = qs;
+      localStorage.setItem('eis_questions', JSON.stringify(qs));
+      document.getElementById('quizCountLbl').textContent = qs.length;
+      if (db) {
+        try { await db.collection('eis_config').doc('questions').set({ list: qs }); } catch (e) { console.warn(e); }
+      }
+    }
+
+    async function saveUserDoc(username, data) {
+      usersCache[username] = data;
+      localStorage.setItem('eis_users', JSON.stringify(usersCache));
+      if (db) {
+        try { await db.collection('eis_users').doc(username).set(data); } catch (e) { console.warn(e); }
+      }
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('loginTabBtn').classList.toggle('active', mode === 'login');
+      document.getElementById('registerTabBtn').classList.toggle('active', mode === 'register');
+      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'دخول' : 'إنشاء الحساب';
+      document.getElementById('authMsg').textContent = '';
+    }
+
+    async function handleAuth() {
+      const user = document.getElementById('authUser').value.trim();
+      const pass = document.getElementById('authPass').value.trim();
+      const msg = document.getElementById('authMsg');
+      if (!user || !pass) { msg.style.color = 'var(--red)'; msg.textContent = 'اكتب اسم المستخدم وكلمة المرور!'; return; }
+
+      if (authMode === 'login' && user === ADMIN_USER && pass === ADMIN_PASS) {
+        loginUser(ADMIN_USER, true);
+        return;
+      }
+
+      if (authMode === 'register') {
+        if (user === ADMIN_USER || usersCache[user]) { msg.style.color = 'var(--red)'; msg.textContent = 'اسم المستخدم موجود بالفعل!'; return; }
+        await saveUserDoc(user, { pass, progress: null, history: [] });
+        msg.style.color = 'var(--green)'; msg.textContent = 'تم إنشاء الحساب بنجاح!';
+        setTimeout(() => loginUser(user, false), 400);
+      } else {
+        let uData = usersCache[user];
+        if (!uData && db) {
+          try {
+            const doc = await db.collection('eis_users').doc(user).get();
+            if (doc.exists) { uData = doc.data(); usersCache[user] = uData; }
+          } catch (e) {}
+        }
+        if (!uData || uData.pass !== pass) { msg.style.color = 'var(--red)'; msg.textContent = 'بيانات الدخول غير صحيحة!'; return; }
+        loginUser(user, false);
+      }
+    }
+
+    function loginUser(user, isAdmin) {
+      currentUser = user;
+      localStorage.setItem('eis_current_user', user);
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+      document.getElementById('welcomeUser').textContent = isAdmin ? `👑 المدير (${user})` : `👤 ${user}`;
+      document.getElementById('tabAdmin').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('quizCountLbl').textContent = questions.length;
+      loadProgress();
+      startTimer();
+      renderQuestion();
+      if (isAdmin) renderAdmin();
+    }
+
+    function logout() {
+      clearInterval(timerInterval);
+      currentUser = null;
+      localStorage.removeItem('eis_current_user');
+      document.getElementById('mainApp').style.display = 'none';
+      document.getElementById('authScreen').style.display = 'block';
+      document.getElementById('authPass').value = '';
+    }
+
+    function switchTab(tab) {
+      ['Summary','Essay','Quiz','Admin'].forEach(t => {
+        const btn = document.getElementById('tab' + t);
+        if (btn) btn.classList.toggle('active', t.toLowerCase() === tab);
+      });
+      document.getElementById('summaryView').style.display = tab === 'summary' ? 'flex' : 'none';
+      document.getElementById('essayView').style.display = tab === 'essay' ? 'flex' : 'none';
+      document.getElementById('quizView').style.display = tab === 'quiz' ? 'grid' : 'none';
+      document.getElementById('adminView').style.display = tab === 'admin' ? 'flex' : 'none';
+      document.getElementById('resultView').style.display = 'none';
+      if (tab === 'admin') renderAdmin();
+    }
+
+    function toggleAdmOptions() {
+      const isMcq = document.getElementById('admType').value === 'اختيار من متعدد';
+      document.getElementById('admMcqWrap').style.display = isMcq ? 'grid' : 'none';
+    }
+
+    async function addQuestion() {
+      const type = document.getElementById('admType').value;
+      const topic = document.getElementById('admTopic').value.trim() || 'عام';
+      const text = document.getElementById('admText').value.trim();
+      const why = document.getElementById('admWhy').value.trim() || 'راجع الشرح.';
+      const correct = parseInt(document.getElementById('admCorrect').value, 10);
+      if (!text) return alert('اكتب نص السؤال أولاً!');
+
+      const options = type === 'صح أم خطأ'
+        ? ['صح', 'خطأ']
+        : [0,1,2,3].map(i => document.getElementById('admOpt' + i).value.trim() || `اختيار ${i+1}`);
+
+      const qs = [...questions, { type, topic, text, options, correct, why }];
+      await saveQuestions(qs);
+      answers.push(null); flagged.push(false);
+      document.getElementById('admText').value = '';
+      document.getElementById('admWhy').value = '';
+      renderAdmin();
+      alert('تمت إضافة السؤال ومزامنته لايف مع Firebase!');
+    }
+
+    async function deleteQuestion(idx) {
+      if (!confirm('متأكد من حذف هذا السؤال؟')) return;
+      const qs = [...questions];
+      qs.splice(idx, 1);
+      await saveQuestions(qs);
+      answers = Array(qs.length).fill(null);
+      flagged = Array(qs.length).fill(false);
+      currentIndex = 0;
+      renderAdmin();
+    }
+
+    async function deleteUser(u) {
+      if (!confirm(`متأكد من حذف حساب ${u}؟`)) return;
+      delete usersCache[u];
+      localStorage.setItem('eis_users', JSON.stringify(usersCache));
+      if (db) { try { await db.collection('eis_users').doc(u).delete(); } catch (e) {} }
+      renderAdmin();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify({ questions, users: usersCache }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'eis_backup.json';
+      a.click();
+    }
+
+    function renderAdmin() {
+      document.getElementById('admQCount').textContent = questions.length;
+      document.getElementById('admQList').innerHTML = questions.map((q, i) => `
+        <div class="admin-q-row">
+          <div><b>${i+1}. [${q.topic}]</b> ${q.text}</div>
+          <button class="btn-sm btn-danger" onclick="deleteQuestion(${i})">🗑️ حذف</button>
+        </div>
+      `).join('');
+
+      const uKeys = Object.keys(usersCache);
+      document.getElementById('admUsersCount').textContent = uKeys.length;
+      document.getElementById('admUsersList').innerHTML = uKeys.length === 0 ? '<p>لا يوجد طلاب مسجلين بعد.</p>' : uKeys.map(u => {
+        const last = usersCache[u].history?.[0]?.score || 'لم يمتحن بعد';
+        return `<div class="admin-q-row">
+          <div><b>👤 ${u}</b> — آخر نتيجة: ${last} (محاولات: ${usersCache[u].history?.length || 0})</div>
+          <button class="btn-sm btn-danger" onclick="deleteUser('${u}')">حذف الحساب</button>
+        </div>`;
+      }).join('');
+    }
+
+    function loadProgress() {
+      const p = usersCache[currentUser]?.progress;
+      if (p && Array.isArray(p.answers) && p.answers.length === questions.length) {
+        answers = p.answers; flagged = p.flagged; currentIndex = p.currentIndex || 0; secondsElapsed = p.secondsElapsed || 0;
+      } else {
+        answers = Array(questions.length).fill(null); flagged = Array(questions.length).fill(false); currentIndex = 0; secondsElapsed = 0;
+      }
+    }
+    function saveProgress() {
+      if (!usersCache[currentUser]) return;
+      usersCache[currentUser].progress = { answers, flagged, currentIndex, secondsElapsed };
+      saveUserDoc(currentUser, usersCache[currentUser]);
+    }
+    function formatTime(sec) { return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`; }
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (document.getElementById('quizView').style.display === 'grid') {
+          secondsElapsed++; document.getElementById('timerBox').textContent = `⏱️ ${formatTime(secondsElapsed)}`;
+        }
+      }, 1000);
+    }
+    function filterSummary() {
+      const q = document.getElementById('searchSummary').value.toLowerCase();
+      document.querySelectorAll('#summaryView .summary-card').forEach(c => c.style.display = c.textContent.toLowerCase().includes(q) ? 'block' : 'none');
+    }
+    function toggleEssay(btn) {
+      const ans = btn.parentElement.querySelector('.essay-ans');
+      ans.style.display = ans.style.display === 'block' ? 'none' : 'block';
+    }
+    function setMode(mode, btn) {
+      btn.parentElement.querySelectorAll('.mode-btn').forEach(b => { if (b.id !== 'darkBtn') b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('appShell').classList.toggle('mobile-mode', mode === 'mobile');
+    }
+    function toggleDark() {
+      document.body.classList.toggle('dark-mode');
+      document.getElementById('darkBtn').textContent = document.body.classList.contains('dark-mode') ? '☀️ نهاري' : '🌙 ليلي';
+    }
+    function renderMap() {
+      const map = document.getElementById('qMap'); map.innerHTML = '';
+      questions.forEach((_, i) => {
+        const b = document.createElement('button'); b.className = 'q-node'; b.textContent = i + 1;
+        if (i === currentIndex) b.classList.add('current');
+        else if (flagged[i]) b.classList.add('flagged');
+        else if (answers[i] !== null) b.classList.add('answered');
+        b.onclick = () => { currentIndex = i; renderQuestion(); };
+        map.appendChild(b);
+      });
+    }
+    function renderQuestion() {
+      if (!questions.length) return;
+      const q = questions[currentIndex];
+      document.getElementById('qCounter').textContent = `سؤال ${currentIndex+1} من ${questions.length}`;
+      document.getElementById('answeredCount').textContent = `أجبت على ${answers.filter(a=>a!==null).length} من ${questions.length}`;
+      document.getElementById('progressFill').style.width = `${((currentIndex+1)/questions.length)*100}%`;
+      document.getElementById('qTypeBadge').textContent = q.type;
+      document.getElementById('qTopicBadge').textContent = q.topic;
+      document.getElementById('qText').textContent = q.text;
+      const flagBtn = document.getElementById('flagBtn');
+      flagBtn.classList.toggle('active', flagged[currentIndex]);
+      flagBtn.textContent = flagged[currentIndex] ? '🚩 مُعلّم' : '🚩 علّم للمراجعة';
+      const letters = q.type === 'صح أم خطأ' ? ['✓','✕'] : ['أ','ب','ج','د'];
+      const list = document.getElementById('optionsList'); list.innerHTML = '';
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn' + (answers[currentIndex] === i ? ' selected' : '');
+        btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+        btn.onclick = () => { answers[currentIndex] = i; saveProgress(); renderQuestion(); };
+        list.appendChild(btn);
+      });
+      document.getElementById('prevBtn').disabled = currentIndex === 0;
+      document.getElementById('nextBtn').textContent = currentIndex === questions.length - 1 ? 'إنهاء الاختبار' : 'التالي';
+      renderMap();
+    }
+    function move(dir) {
+      if (dir === 1 && currentIndex === questions.length - 1) { confirmFinish(); return; }
+      currentIndex = Math.max(0, Math.min(questions.length - 1, currentIndex + dir));
+      saveProgress(); renderQuestion();
+    }
+    function toggleFlag() { flagged[currentIndex] = !flagged[currentIndex]; saveProgress(); renderQuestion(); }
+    function confirmFinish() {
+      const unanswered = answers.filter(a=>a===null).length;
+      if (unanswered > 0 && !confirm(`لسه فيه ${unanswered} أسئلة مجاوبتش عليها، تنهي الاختبار؟`)) return;
+      finishQuiz();
+    }
+    async function finishQuiz() {
+      document.getElementById('quizView').style.display = 'none';
+      document.getElementById('resultView').style.display = 'flex';
+      let correctCount = 0; const topicStats = {};
+      questions.forEach((q, i) => {
+        if (!topicStats[q.topic]) topicStats[q.topic] = { total: 0, ok: 0 };
+        topicStats[q.topic].total++;
+        if (answers[i] === q.correct) { correctCount++; topicStats[q.topic].ok++; }
+      });
+      const pct = Math.round((correctCount / questions.length) * 100);
+      document.getElementById('scorePct').textContent = pct + '%';
+      document.getElementById('scoreFrac').textContent = `${correctCount} من ${questions.length}`;
+      document.getElementById('statCorrect').textContent = correctCount;
+      document.getElementById('statWrong').textContent = questions.length - correctCount;
+      document.getElementById('statTime').textContent = formatTime(secondsElapsed);
+      document.getElementById('resultHeadline').textContent = pct >= 50 ? `عاش يا ${currentUser}!` : 'محتاج تراجع الشرح';
+      if (usersCache[currentUser]) {
+        usersCache[currentUser].history = usersCache[currentUser].history || [];
+        usersCache[currentUser].history.unshift({ date: new Date().toLocaleString('ar-EG'), score: `${correctCount}/${questions.length} (${pct}%)`, time: formatTime(secondsElapsed) });
+        await saveUserDoc(currentUser, usersCache[currentUser]);
+        document.getElementById('historyList').innerHTML = usersCache[currentUser].history.map(h => `• ${h.date} — <b>${h.score}</b> (${h.time})`).join('<br>');
+      }
+      const breakdown = document.getElementById('topicsBreakdown'); breakdown.innerHTML = '';
+      Object.entries(topicStats).forEach(([t, d]) => {
+        const tp = Math.round((d.ok/d.total)*100);
+        const c = tp >= 80 ? 'var(--green)' : tp >= 50 ? 'var(--amber)' : 'var(--primary)';
+        breakdown.innerHTML += `<div class="topic-row"><div class="topic-head"><span>${t}</span><span style="color:${c}">${tp}%</span></div><div class="topic-bar-bg"><div class="topic-bar-fill" style="width:${tp}%; background:${c}"></div></div></div>`;
+      });
+      buildReview('all');
+      document.getElementById('reviewList').style.display = 'none';
+      document.getElementById('filterBar').style.display = 'none';
+    }
+    function buildReview(filter) {
+      const rev = document.getElementById('reviewList'); rev.innerHTML = '';
+      questions.forEach((q, i) => {
+        const isOk = answers[i] === q.correct;
+        if (filter === 'wrong' && isOk) return;
+        if (filter === 'flagged' && !flagged[i]) return;
+        rev.innerHTML += `<div class="review-item ${isOk?'correct':'wrong'}"><strong>${i+1}. ${q.text}</strong>
+          <div style="font-size:13px; margin-top:6px;">إجابتك: <b style="color:${isOk?'var(--green)':'var(--red)'}">${answers[i]!==null?q.options[answers[i]]:'لم تجب'}</b>${!isOk?` | الصحيح: <b style="color:var(--green)">${q.options[q.correct]}</b>`:''}</div>
+          <div class="why-box"><b>ليه؟</b> ${q.why}</div></div>`;
+      });
+    }
+    function toggleReview() {
+      const show = document.getElementById('reviewList').style.display !== 'flex';
+      document.getElementById('reviewList').style.display = show ? 'flex' : 'none';
+      document.getElementById('filterBar').style.display = show ? 'flex' : 'none';
+    }
+    function filterReview(type, btn) {
+      btn.parentElement.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); buildReview(type);
+    }
+    function restartQuiz() {
+      currentIndex = 0; answers = Array(questions.length).fill(null); flagged = Array(questions.length).fill(false); secondsElapsed = 0;
+      saveProgress(); document.getElementById('resultView').style.display = 'none'; document.getElementById('quizView').style.display = 'grid'; renderQuestion();
+    }
+
+    if (currentUser === ADMIN_USER) loginUser(ADMIN_USER, true);
+    else if (currentUser && usersCache[currentUser]) loginUser(currentUser, false);
+  </script>
+ <!-- أيقونة الشات بوت العائمة -->
+<button id="ai-chat-toggle" style="position:fixed;bottom:20px;left:20px;z-index:9999;background:#2563eb;color:#fff;border:none;border-radius:50%;width:56px;height:56px;font-size:24px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2);">🤖</button>
+
+<!-- نافذة الشات بوت -->
+<div id="ai-chat-box" style="display:none;position:fixed;bottom:85px;left:20px;z-index:9999;width:340px;max-width:92vw;height:460px;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.2);flex-direction:column;overflow:hidden;font-family:sans-serif;direction:rtl;">
+  <div style="background:#2563eb;color:#fff;padding:12px 16px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;">
+    <span>المساعد الذكي (Gemini)</span>
+    <button id="ai-chat-close" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">×</button>
+  </div>
+
+  <!-- شريط الأزرار السريعة -->
+  <div style="display:flex;gap:6px;padding:8px;background:#eff6ff;border-bottom:1px solid #dbeafe;">
+    <button id="btn-summarize-lecture" style="flex:1;background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:12px;cursor:pointer;">📝 تلخيص محاضرة</button>
+    <button id="btn-quiz-lecture" style="flex:1;background:#0f766e;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:12px;cursor:pointer;">❓ اعمل أسئلة منها</button>
+  </div>
+
+  <div id="ai-chat-messages" style="flex:1;padding:12px;overflow-y:auto;font-size:14px;display:flex;flex-direction:column;gap:8px;background:#f8fafc;">
+    <div style="background:#e2e8f0;padding:8px 12px;border-radius:10px;align-self:flex-start;">أهلاً بك! اسألني أي سؤال، أو الصق نص المحاضرة واضغط <b>"📝 تلخيص محاضرة"</b>.</div>
+  </div>
+
+  <div style="display:flex;border-top:1px solid #e2e8f0;padding:8px;background:#fff;align-items:flex-end;">
+    <textarea id="ai-chat-input" rows="2" placeholder="اكتب سؤالك أو الصق نص المحاضرة هنا..." style="flex:1;border:1px solid #cbd5e1;border-radius:8px;padding:8px;outline:none;font-size:13px;resize:none;font-family:inherit;"></textarea>
+    <button id="ai-chat-send" style="margin-right:6px;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 14px;cursor:pointer;height:40px;">إرسال</button>
+  </div>
+</div>
+
+<script>
+  const GEMINI_API_KEY = "";
+  const chatToggle = document.getElementById("ai-chat-toggle");
+  const chatBox = document.getElementById("ai-chat-box");
+  const chatClose = document.getElementById("ai-chat-close");
+  const chatMessages = document.getElementById("ai-chat-messages");
+  const chatInput = document.getElementById("ai-chat-input");
+  const chatSend = document.getElementById("ai-chat-send");
+  const btnSummarize = document.getElementById("btn-summarize-lecture");
+  const btnQuiz = document.getElementById("btn-quiz-lecture");
+
+  chatToggle.onclick = () => chatBox.style.display = chatBox.style.display === "none" ? "flex" : "none";
+  chatClose.onclick = () => chatBox.style.display = "none";
+
+  function addMessage(text, isUser) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    div.style.padding = "8px 12px";
+    div.style.borderRadius = "10px";
+    div.style.maxWidth = "88%";
+    div.style.whiteSpace = "pre-wrap";
+    div.style.lineHeight = "1.5";
+    div.style.alignSelf = isUser ? "flex-end" : "flex-start";
+    div.style.background = isUser ? "#2563eb" : "#e2e8f0";
+    div.style.color = isUser ? "#fff" : "#0f172a";
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  async function callGemini(promptText, userBubbleText) {
+    addMessage(userBubbleText, true);
+    chatInput.value = "";
+
+    const loading = document.createElement("div");
+    loading.textContent = "جاري المعالجة...";
+    loading.style.cssText = "padding:8px 12px;border-radius:10px;background:#e2e8f0;align-self:flex-start;color:#64748b;";
+    chatMessages.appendChild(loading);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }]
+        })
+      });
+      const data = await res.json();
+      loading.remove();
+      if (data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) {
+        addMessage(data.candidates[0].content.parts[0].text, false);
+      } else {
+        addMessage("خطأ من الخادم: " + (data.error?.message || JSON.stringify(data)), false);
+      }
+    } catch (err) {
+      loading.remove();
+      addMessage("تعذر الاتصال بالمساعد الذكي.", false);
+    }
+  }
+
+  chatSend.onclick = () => {
+    const text = chatInput.value.trim();
+    if (!text) return;
+    callGemini(text, text);
+  };
+
+  btnSummarize.onclick = () => {
+    const lecture = chatInput.value.trim();
+    if (!lecture) {
+      addMessage("من فضلك الصق نص المحاضرة في خانة الكتابة بالأسفل أولاً، ثم اضغط على (تلخيص محاضرة).", false);
+      return;
+    }
+    const prompt = `لخّص المحاضرة التالية باللغة العربية بشكل منظم وسهل للمذاكرة (الفكرة الرئيسية، أهم النقاط، وأهم المصطلحات/التعريفات):\n\n${lecture}`;
+    callGemini(prompt, "📝 طلب تلخيص محاضرة");
+  };
+
+  btnQuiz.onclick = () => {
+    const lecture = chatInput.value.trim();
+    if (!lecture) {
+      addMessage("من فضلك الصق نص المحاضرة في خانة الكتابة بالأسفل أولاً، ثم اضغط على (اعمل أسئلة منها).", false);
+      return;
+    }
+    const prompt = `استخرج 5 أسئلة اختيار من متعدد (مع توضيح الإجابة الصحيحة في النهاية) من نص المحاضرة التالي باللغة العربية:\n\n${lecture}`;
+    callGemini(prompt, "❓ طلب استخراج أسئلة من المحاضرة");
+  };
+
+  chatInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      chatSend.click();
+    }
+  });
+</script>
+</body>
+</html>
