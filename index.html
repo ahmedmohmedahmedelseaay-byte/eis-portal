@@ -1086,5 +1086,130 @@
     }
   });
 </script>
+  <!-- قسم الاختبارات المتعددة (3 اختبارات - 30 سؤال) -->
+<section id="multi-quizzes-section" style="max-width:900px;margin:30px auto;padding:20px;background:#fff;border:1px solid #e7e1d9;border-radius:16px;font-family:'Cairo',sans-serif;direction:rtl;">
+  <h2 style="color:#d94e0c;margin-top:0;text-align:center;">بنك الاختبارات الشامل — أنظمة معلومات المؤسسات (EIS)</h2>
+  <p style="color:#6b7280;text-align:center;margin-bottom:20px;">اختر الاختبار الذي تريد البدء به (كل اختبار يحتوي على 10 أسئلة مع تصحيح فوري):</p>
+
+  <!-- أزرار اختيار الاختبار -->
+  <div id="quiz-tabs" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
+    <button type="button" onclick="loadQuiz('quiz1')" id="tab-quiz1" style="padding:10px 18px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">الاختبار 1: أساسيات ERP</button>
+    <button type="button" onclick="loadQuiz('quiz2')" id="tab-quiz2" style="padding:10px 18px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">الاختبار 2: CRM و SCM</button>
+    <button type="button" onclick="loadQuiz('quiz3')" id="tab-quiz3" style="padding:10px 18px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">الاختبار 3: BI والسحابة</button>
+  </div>
+
+  <!-- عنوان الاختبار الحالي والأسئلة -->
+  <h3 id="current-quiz-title" style="color:#1f2428;border-bottom:2px solid #fdece3;padding-bottom:8px;"></h3>
+  <div id="quiz-questions-container"></div>
+
+  <!-- زر التصحيح والنتيجة -->
+  <div style="text-align:center;margin-top:20px;">
+    <button type="button" onclick="gradeCurrentQuiz()" style="padding:12px 30px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-size:16px;font-family:'Cairo',sans-serif;font-weight:700;cursor:pointer;">تصحيح الاختبار وعرض النتيجة</button>
+    <div id="quiz-result-box" style="margin-top:15px;font-size:18px;font-weight:700;"></div>
+  </div>
+</section>
+
+<script>
+const multiQuizzesBank = {
+  quiz1: {
+    title: "الاختبار الأول: أساسيات أنظمة المؤسسات (ERP & EIS)",
+    questions: [
+      { q: "ما هو الهدف الأساسي من أنظمة تخطيط موارد المؤسسات (ERP)؟", options: ["تصميم المواقع الإلكترونية فقط", "دمج جميع إدارات وعمليات المؤسسة في نظام وقاعدة بيانات واحدة", "تشغيل شبكات الواي فاي داخل الشركة", "حماية أجهزة الموظفين من الفيروسات"], answer: 1 },
+      { q: "أي من التالي يُعد من أشهر الأمثلة العالمية على أنظمة ERP؟", options: ["SAP و Oracle", "Photoshop و Illustrator", "Windows و Linux", "Zoom و Teams"], answer: 0 },
+      { q: "ما هي أكبر مشكلة تحلها أنظمة معلومات المؤسسات داخل الشركات الكبيرة؟", options: ["توفير الكهرباء", "القضاء على جزر البيانات المنعزلة (Data Silos) وتكرار البيانات", "زيادة عدد الموظفين", "تقليل سرعة الإنترنت"], answer: 1 },
+      { q: "في أنظمة EIS، يتم تخزين البيانات الخاصة بكل الإدارات في:", options: ["ملفات Word منفصلة على كل جهاز", "قاعدة بيانات مركزية موحدة (Centralized Database)", "فلاشات خارجية مع كل مدير", "دفاتر ورقية فقط"], answer: 1 },
+      { q: "أي وحدة (Module) في نظام ERP مسؤولة عن إدارة المرتبات، التعيينات، والإجازات؟", options: ["الموارد البشرية (HCM / HR)", "المبيعات والتسويق (SD)", "إدارة الإنتاج (PP)", "إدارة المخازن (WM)"], answer: 0 },
+      { q: "الوحدة المسؤولة عن القيود المحاسبية والميزانيات والتقارير المالية في ERP هي:", options: ["وحدة التمويل والمحاسبة (FI/CO)", "وحدة خدمة العملاء (CRM)", "وحدة المشتريات (MM)", "وحدة الصيانة (PM)"], answer: 0 },
+      { q: "ما المقصود بمصطلح 'جزر البيانات' (Data Silos)؟", options: ["قواعد بيانات سحابية سريعة", "احتفاظ كل قسم ببياناته بشكل منفصل وعدم مشاركتها مع الأقسام الأخرى", "نسخ احتياطي تلقائي للبيانات", "تشفير كلمات المرور"], answer: 1 },
+      { q: "أي من المزايا التالية يوفرها تحديث البيانات في الوقت الفعلي (Real-time) في نظام ERP؟", options: ["اتخاذ قرارات أسرع وأكثر دقة بناءً على بيانات لحظية", "تأخير تقارير نهاية الشهر", "فصل قسم المبيعات عن المخازن", "إلغاء دور قاعدة البيانات"], answer: 0 },
+      { q: "تخصيص نظام ERP ليناسب طبيعة عمل الشركة يُعرف بـ:", options: ["التشفير (Encryption)", "التخصيص (Customization)", "الأرشفة (Archiving)", "التصنيف (Indexing)"], answer: 1 },
+      { q: "أحد أبرز عيوب تطبيق أنظمة ERP في المؤسسات هو:", options: ["سهولة التخصيص وانخفاض التكلفة", "ارتفاع التكلفة المبدئية وطول مدة التنفيذ والحاجة لتدريب الموظفين", "عدم دعمه للغة الإنجليزية", "عدم إمكانية ربطه بالمحاسبة"], answer: 1 }
+    ]
+  },
+  quiz2: {
+    title: "الاختبار الثاني: أنظمة CRM و SCM",
+    questions: [
+      { q: "ما هو الاختصار الكامل لنظام CRM؟", options: ["Computer Resource Management", "Customer Relationship Management", "Central Revenue Model", "Corporate Risk Management"], answer: 1 },
+      { q: "يركز نظام إدارة علاقات العملاء (CRM) بشكل أساسي على:", options: ["صيانة الماكينات في المصنع", "إدارة التفاعلات مع العملاء الحاليين والمحتملين لزيادة الولاء والمبيعات", "حساب الضرائب السنوية فقط", "تنظيم شفتات الأمن"], answer: 1 },
+      { q: "ما هو الهدف الأساسي من نظام إدارة سلسلة الإمداد (SCM)؟", options: ["إدارة تدفق المواد الخام والمنتجات والمعلومات من الموردين حتى العميل النهائي", "إرسال رسائل ترحيب للعملاء فقط", "إدارة إجازات الموظفين", "تصميم شعار الشركة"], answer: 0 },
+      { q: "تأثير السوط (Bullwhip Effect) في سلسلة الإمداد يحدث عندما:", options: ["تكون البيانات متاحة للجميع بدقة تامة", "يؤدي تغير بسيط في طلب المستهلك إلى تقلبات كبيرة ومتزايدة في الطلبات لدى الموردين", "تنخفض أسعار الشحن الجوي", "يتم إغلاق فرع واحد للشركة"], answer: 1 },
+      { q: "من أشهر الأنظمة العالمية المتخصصة في إدارة علاقات العملاء (CRM):", options: ["Salesforce", "AutoCAD", "MATLAB", "VLC"], answer: 0 },
+      { q: "أي من الأنشطة التالية يدخل ضمن مهام نظام CRM التشغيلي (Operational CRM)؟", options: ["أتمتة المبيعات والتسويق وخدمة العملاء", "تصنيع قطع الغيار", "إعداد الميزانية العمومية", "شراء أجهزة الكمبيوتر"], answer: 0 },
+      { q: "يُستخدم نظام CRM التحليلي (Analytical CRM) من أجل:", options: ["الرد التلقائي على المكالمات فقط", "تحليل بيانات وسلوك العملاء لاكتشاف الأنماط واتخاذ قرارات تسويقية", "إدارة حضور وانصراف الموظفين", "تخزين الفواتير الورقية"], answer: 1 },
+      { q: "ما هي فائدة استراتيجية الإنتاج في الوقت المحدد (Just-In-Time / JIT) في SCM؟", options: ["تكديس المخازن لسنوات طويلة", "تقليل تكاليف التخزين من خلال استلام المواد قبل الحاجة إليها مباشرة", "زيادة نسبة التالف في المستودعات", "إيقاف التعامل مع الموردين"], answer: 1 },
+      { q: "في سلسلة الإمداد، يُعرف الجزء الذي يربط الشركة بمورديها (المواد الخام) بـ:", options: ["المصب (Downstream)", "المنبع (Upstream)", "التسويق الرقمي", "الموارد البشرية"], answer: 1 },
+      { q: "في سلسلة الإمداد، يُعرف الجزء الذي يربط الشركة بالموزعين والعملاء النهائيين بـ:", options: ["المنبع (Upstream)", "المصب (Downstream)", "الإدارة المالية", "قسم الصيانة"], answer: 1 }
+    ]
+  },
+  quiz3: {
+    title: "الاختبار الثالث: ذكاء الأعمال (BI) والحوسبة السحابية",
+    questions: [
+      { q: "ما هو الغرض من مستودع البيانات (Data Warehouse) في المؤسسات؟", options: ["تشغيل الألعاب الإلكترونية", "تجميع وتخزين كميات ضخمة من البيانات التاريخية من مصادر متعددة لدعم التحليل واتخاذ القرار", "حذف البيانات القديمة كل أسبوع", "إرسال الإيميلات اليومية"], answer: 1 },
+      { q: "ماذا تعني عملية ETL في أنظمة ذكاء الأعمال (BI)؟", options: ["الاستخراج، التحويل، والتحميل (Extract, Transform, Load)", "التشفير، الاختبار، والتسجيل", "تعديل الملفات النصية", "التواصل عبر الإنترنت"], answer: 0 },
+      { q: "أي من الأنظمة التالية يُستخدم لمساعدة الإدارة العليا في اتخاذ القرارات الاستراتيجية؟", options: ["أنظمة دعم القرار التنفيذي (ESS / EIS)", "أنظمة معالجة المعاملات اليومية (TPS) فقط", "برامج تحرير الصور", "متصفحات الإنترنت"], answer: 0 },
+      { q: "نموذج الحوسبة السحابية الذي يتيح استخدام برنامج جاهز (مثل ERP سحابي) عبر المتصفح باشتراك شهري يُسمى:", options: ["SaaS (Software as a Service)", "IaaS", "LAN", "VPN"], answer: 0 },
+      { q: "ما هي الميزة الرئيسية لتشغيل أنظمة المؤسسات على السحابة (Cloud ERP) مقارنة بالخوادم المحلية (On-Premise)؟", options: ["الحاجة لشراء سيرفرات باهظة الثمن وتوظيف فريق صيانة كبير", "إمكانية الوصول من أي مكان، التوسع السهل، وتقليل تكاليف البنية التحتية المبدئية", "انقطاع النظام بشكل مستمر", "عدم وجود نسخ احتياطية"], answer: 1 },
+      { q: "تقنية لوحات المعلومات (Dashboards) في أنظمة BI تساعد المديرين على:", options: ["قراءة آلاف الجداول المعقدة يدوياً", "مراقبة مؤشرات الأداء الرئيسية (KPIs) بصرياً وفي لمحة سريعة", "تعطيل قاعدة البيانات", "إخفاء تقارير المبيعات"], answer: 1 },
+      { q: "ما المقصود بـ 'صلاحيات الوصول المبنية على الأدوار' (RBAC) في أمن أنظمة المؤسسات؟", options: ["إعطاء جميع الموظفين نفس الصلاحيات الكاملة", "تحديد ما يمكن لكل مستخدم رؤيته أو تعديله بناءً على دوره الوظيفي فقط", "إلغاء كلمات المرور داخل الشركة", "نشر بيانات الشركة للعامة"], answer: 1 },
+      { q: "العملية التي تهدف إلى اكتشاف الأنماط والعلاقات المخفية في البيانات الضخمة تُعرف بـ:", options: ["التنقيب عن البيانات (Data Mining)", "إدخال البيانات (Data Entry)", "نسخ الملفات", "تحديث المتصفح"], answer: 0 },
+      { q: "عند تطبيق نظام جديد في الشركة، فإن تشغيل النظام القديم والجديد معاً لفترة مؤقتة للتأكد من نجاح التحول يُسمى:", options: ["التحول المباشر (Big Bang / Direct Cutover)", "التحول المتوازي (Parallel Conversion)", "التحول العشوائي", "إلغاء النظام"], answer: 1 },
+      { q: "التحدي الأكبر عند نقل موظفي الشركة للعمل على نظام معلومات مؤسسي جديد هو غالباً:", options: ["لون شاشات الكمبيوتر", "مقاومة التغيير (Resistance to Change) والحاجة لإدارة التغيير والتدريب", "توفر الكراسي في المكتب", "مساحة شاشة العرض"], answer: 1 }
+    ]
+  }
+};
+
+let activeQuizKey = 'quiz1';
+
+function loadQuiz(key) {
+  activeQuizKey = key;
+  const quiz = multiQuizzesBank[key];
+  document.getElementById('current-quiz-title').innerText = quiz.title;
+  document.getElementById('quiz-result-box').innerText = '';
+
+  ['quiz1', 'quiz2', 'quiz3'].forEach(k => {
+    const btn = document.getElementById('tab-' + k);
+    if (k === key) {
+      btn.style.background = '#d94e0c';
+      btn.style.color = '#fff';
+    } else {
+      btn.style.background = '#fdece3';
+      btn.style.color = '#b83f07';
+    }
+  });
+
+  const container = document.getElementById('quiz-questions-container');
+  container.innerHTML = quiz.questions.map((item, idx) => `
+    <div id="q-card-${idx}" style="margin-bottom:16px;padding:14px;background:#fdf8f2;border:1px solid #e7e1d9;border-radius:12px;">
+      <p style="font-weight:700;margin:0 0 10px 0;color:#1f2428;">${idx + 1}. ${item.q}</p>
+      ${item.options.map((opt, optIdx) => `
+        <label style="display:block;padding:6px 10px;margin:4px 0;border-radius:8px;cursor:pointer;background:#fff;border:1px solid #e7e1d9;">
+          <input type="radio" name="mq-${idx}" value="${optIdx}" style="margin-left:8px;"> ${opt}
+        </label>
+      `).join('')}
+      <div id="q-feedback-${idx}" style="margin-top:8px;font-weight:600;font-size:14px;"></div>
+    </div>
+  `).join('');
+}
+
+function gradeCurrentQuiz() {
+  const quiz = multiQuizzesBank[activeQuizKey];
+  let score = 0;
+  quiz.questions.forEach((item, idx) => {
+    const selected = document.querySelector(`input[name="mq-${idx}"]:checked`);
+    const fb = document.getElementById(`q-feedback-${idx}`);
+    if (selected && Number(selected.value) === item.answer) {
+      score++;
+      fb.innerHTML = '<span style="color:#15803d;">✔ إجابة صحيحة!</span>';
+    } else {
+      fb.innerHTML = `<span style="color:#b91c1c;">✘ الإجابة الصحيحة هي: ${item.options[item.answer]}</span>`;
+    }
+  });
+  document.getElementById('quiz-result-box').innerHTML =
+    `<span style="color:#d94e0c;">نتيجتك: ${score} من ${quiz.questions.length}</span>`;
+}
+
+// تشغيل الاختبار الأول تلقائياً عند فتح الصفحة
+loadQuiz('quiz1');
+</script>
 </body>
 </html>
