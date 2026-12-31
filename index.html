@@ -340,76 +340,9 @@
     .why-box { margin-top: 10px; background: var(--amber-soft); border: 1px solid #f59e0b; border-radius: 12px; padding: 10px 14px; font-size: 13px; }
   </style>
 </head>
-  <script>
-(function setupPortalTabs() {
-  const quizIds = ['multi-quizzes-section', 'lecture11-section', 'extra-quizzes-section'];
 
-  // إنشاء حاوية مخصصة للاختبارات فقط
-  const quizzesWrapper = document.createElement('div');
-  quizzesWrapper.id = 'all-quizzes-page';
-  quizzesWrapper.style.display = 'none';
-  quizzesWrapper.style.padding = '10px 15px';
-
-  // نقل كل أقسام الاختبارات جوه الحاوية الجديدة
-  quizIds.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) quizzesWrapper.appendChild(el);
-  });
-
-  document.body.appendChild(quizzesWrapper);
-
-  // دالة التبديل بين الرئيسية والاختبارات
-  window.switchPortalView = function(view) {
-    const homeBtn = document.getElementById('main-nav-home');
-    const quizBtn = document.getElementById('main-nav-quizzes');
-
-    // إظهار أو إخفاء باقي عناصر الصفحة الرئيسية
-    Array.from(document.body.children).forEach(child => {
-      if (
-        child.id === 'all-quizzes-page' ||
-        child.tagName === 'SCRIPT' ||
-        child.querySelector?.('#main-nav-home')
-      ) return;
-
-      if (view === 'quizzes') {
-        if (!child.dataset.origDisplay) {
-          child.dataset.origDisplay = getComputedStyle(child).display;
-        }
-        child.style.display = 'none';
-      } else {
-        child.style.display = child.dataset.origDisplay || '';
-      }
-    });
-
-    if (view === 'quizzes') {
-      quizzesWrapper.style.display = 'block';
-      quizBtn.style.background = '#d94e0c';
-      quizBtn.style.color = '#fff';
-      homeBtn.style.background = '#fdece3';
-      homeBtn.style.color = '#b83f07';
-    } else {
-      quizzesWrapper.style.display = 'none';
-      homeBtn.style.background = '#d94e0c';
-      homeBtn.style.color = '#fff';
-      quizBtn.style.background = '#fdece3';
-      quizBtn.style.color = '#b83f07';
-    }
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-})();
-</script>
 <body
 
-  <!-- شريط التنقل بين الرئيسية والاختبارات -->
-<div style="display:flex;gap:12px;justify-content:center;padding:15px;background:#fff;border-bottom:2px solid #e7e1d9;position:sticky;top:0;z-index:1000;font-family:'Cairo',sans-serif;direction:rtl;">
-  <button type="button" id="main-nav-home" onclick="switchPortalView('home')" style="padding:10px 24px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-weight:700;font-size:15px;cursor:pointer;">
-    🏠 الرئيسية والشرح
-  </button>
-  <button type="button" id="main-nav-quizzes" onclick="switchPortalView('quizzes')" style="padding:10px 24px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-weight:700;font-size:15px;cursor:pointer;">
-    📝 بنك الاختبارات (155+ سؤال)
-  </button>
-</div>
   <!-- شاشة تسجيل الدخول -->
   <div class="auth-screen" id="authScreen">
     <h1>أنظمة معلومات المؤسسات</h1>
@@ -1461,5 +1394,73 @@ function gradeL11TF() {
 
 renderL11();
 </script>
+  <script>
+(function setupPortalTabs() {
+  const quizIds = ['multi-quizzes-section', 'lecture11-section', 'extra-quizzes-section'];
+
+  // إنشاء حاوية مخصصة للاختبارات فقط
+  const quizzesWrapper = document.createElement('div');
+  quizzesWrapper.id = 'all-quizzes-page';
+  quizzesWrapper.style.display = 'none';
+  quizzesWrapper.style.padding = '10px 15px';
+
+  // نقل كل أقسام الاختبارات جوه الحاوية الجديدة
+  quizIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) quizzesWrapper.appendChild(el);
+  });
+
+  document.body.appendChild(quizzesWrapper);
+
+  // دالة التبديل بين الرئيسية والاختبارات
+  window.switchPortalView = function(view) {
+    const homeBtn = document.getElementById('main-nav-home');
+    const quizBtn = document.getElementById('main-nav-quizzes');
+
+    // إظهار أو إخفاء باقي عناصر الصفحة الرئيسية
+    Array.from(document.body.children).forEach(child => {
+      if (
+        child.id === 'all-quizzes-page' ||
+        child.tagName === 'SCRIPT' ||
+        child.querySelector?.('#main-nav-home')
+      ) return;
+
+      if (view === 'quizzes') {
+        if (!child.dataset.origDisplay) {
+          child.dataset.origDisplay = getComputedStyle(child).display;
+        }
+        child.style.display = 'none';
+      } else {
+        child.style.display = child.dataset.origDisplay || '';
+      }
+    });
+
+    if (view === 'quizzes') {
+      quizzesWrapper.style.display = 'block';
+      quizBtn.style.background = '#d94e0c';
+      quizBtn.style.color = '#fff';
+      homeBtn.style.background = '#fdece3';
+      homeBtn.style.color = '#b83f07';
+    } else {
+      quizzesWrapper.style.display = 'none';
+      homeBtn.style.background = '#d94e0c';
+      homeBtn.style.color = '#fff';
+      quizBtn.style.background = '#fdece3';
+      quizBtn.style.color = '#b83f07';
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+})();
+</script>
 </body>
+  <!-- شريط التنقل بين الرئيسية والاختبارات -->
+<div style="display:flex;gap:12px;justify-content:center;padding:15px;background:#fff;border-bottom:2px solid #e7e1d9;position:sticky;top:0;z-index:1000;font-family:'Cairo',sans-serif;direction:rtl;">
+  <button type="button" id="main-nav-home" onclick="switchPortalView('home')" style="padding:10px 24px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-weight:700;font-size:15px;cursor:pointer;">
+    🏠 الرئيسية والشرح
+  </button>
+  <button type="button" id="main-nav-quizzes" onclick="switchPortalView('quizzes')" style="padding:10px 24px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-weight:700;font-size:15px;cursor:pointer;">
+    📝 بنك الاختبارات (155+ سؤال)
+  </button>
+</div>
 </html>
