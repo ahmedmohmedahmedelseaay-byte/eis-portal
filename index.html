@@ -1085,6 +1085,7 @@
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       chatSend.click();
+    
     }
   });
 </script>
@@ -1487,7 +1488,7 @@ function loadMainQuiz(key) {
 <script>
 // نقل شريط التنقل لأعلى الصفحة تلقائياً
 document.addEventListener('DOMContentLoaded', () => {
-  const nav = document.getElementById('portal-top-nav');
+  const nav = document.getElementById('');
   if (nav) document.body.insertBefore(nav, document.body.firstChild);
 });
 
