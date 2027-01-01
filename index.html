@@ -831,10 +831,14 @@
       <button id="ai-chat-close" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">×</button>
     </div>
 
-    <div style="display:flex;gap:6px;padding:8px;background:#eff6ff;border-bottom:1px solid #dbeafe;">
-      <button id="btn-summarize-lecture" style="flex:1;background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:12px;cursor:pointer;">📝 تلخيص محاضرة</button>
-      <button id="btn-quiz-lecture" style="flex:1;background:#0f766e;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:12px;cursor:pointer;">❓ اعمل أسئلة منها</button>
-    </div>
+   <div style="display:flex;gap:6px;padding:8px;background:#eff6ff;border-bottom:1px solid #dbeafe;flex-wrap:wrap;">
+  <button id="btn-summarize-lecture" style="flex:1;background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:12px;cursor:pointer;">📝 تلخيص محاضرة</button>
+  <button id="btn-quiz-lecture" style="flex:1;background:#0f766e;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:12px;cursor:pointer;">❓ أسئلة عليها</button>
+  
+  <!-- زر رفع الملف -->
+  <input type="file" id="ai-chat-file" accept=".pdf,.txt,image/*" style="display:none;">
+  <button id="btn-upload-lecture" style="width:100%;background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:12px;cursor:pointer;">📎 ارفع ملف (PDF / صورة) لتلخيصه</button>
+</div>
 
     <div id="ai-chat-messages" style="flex:1;padding:12px;overflow-y:auto;font-size:14px;display:flex;flex-direction:column;gap:8px;background:#f8fafc;">
       <div style="background:#e2e8f0;padding:8px 12px;border-radius:10px;align-self:flex-start;">أهلاً بك! اسألني أي سؤال، أو الصق نص المحاضرة واضغط <b>"📝 تلخيص محاضرة"</b>.</div>
@@ -1750,6 +1754,14 @@
     renderMCQList(ext2MCQ, 'ext2m', 'ext2-mcq-list');
     renderTFList(ext2TF, 'ext2t', 'ext2-tf-list');
     renderTFList(tf50List, 'tf50', 'tf50-list');
+    <div style="display:flex;gap:6px;padding:8px;background:#eff6ff;border-bottom:1px solid #dbeafe;flex-wrap:wrap;">
+  <button id="btn-summarize-lecture" style="flex:1;background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:12px;cursor:pointer;">📝 تلخيص محاضرة</button>
+  <button id="btn-quiz-lecture" style="flex:1;background:#0f766e;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:12px;cursor:pointer;">❓ أسئلة عليها</button>
+  
+  <!-- زر رفع الملف -->
+  <input type="file" id="ai-chat-file" accept=".pdf,.txt,image/*" style="display:none;">
+  <button id="btn-upload-lecture" style="width:100%;background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:6px 8px;font-size:12px;cursor:pointer;">📎 ارفع ملف (PDF / صورة) لتلخيصه</button>
+</div>
   </script>
 </body>
 </html>
