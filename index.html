@@ -7,6 +7,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <!-- Firebase SDK (يعمل مباشرة بدون npm) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     :root {
@@ -361,8 +362,8 @@
   <!-- شاشة تسجيل الدخول -->
   <div class="auth-screen" id="authScreen">
     <h1>أنظمة معلومات المؤسسات</h1>
-    <p>سجّل دخولك أو أنشئ حساباً جديداً (المدير: admin / admin123)</p>
-    <div style="margin-bottom:14px;"><span class="sync-badge" id="syncBadgeAuth">🟢 متصل بـ Firebase</span></div>
+    <p>سجّل دخولك أو أنشئ حساباً جديداً</p>
+    <div style="margin-bottom:14px;"><span class="sync-badge" id="syncBadgeAuth">🟠 جاري الاتصال...</span></div>
 
     <div class="auth-tabs">
       <button class="active" id="loginTabBtn" onclick="setAuthMode('login')">تسجيل الدخول</button>
@@ -371,7 +372,7 @@
 
     <div class="input-group">
       <label for="authUser">اسم المستخدم (Username)</label>
-      <input type="text" id="authUser" placeholder="مثال: ahmed2026" />
+      <input type="text" id="authUser" placeholder="حروف إنجليزية وأرقام، مثال: ahmed2026" />
     </div>
     <div class="input-group">
       <label for="authPass">كلمة المرور (Password)</label>
@@ -386,7 +387,7 @@
     <div class="top-bar">
       <div class="mode-bar">
         <span class="user-chip" id="welcomeUser">👤</span>
-        <span class="sync-badge" id="syncBadgeMain">🟢 أونلاين</span>
+        <span class="sync-badge" id="syncBadgeMain">🟠 جاري الاتصال...</span>
         <button class="mode-btn" onclick="logout()" style="color:var(--red);">خروج</button>
       </div>
       <div class="mode-bar">
@@ -569,22 +570,24 @@
                 </li>
               </ul>
             </details>
+            <details class="summary-card" style="margin-bottom:12px;padding:14px 16px;background:var(--bg);border:1px solid var(--border);border-radius:12px;box-shadow:none;">
+              <summary style="font-weight:700;cursor:pointer;color:#d94e0c;font-size:17px;">استكمالات مهمة</summary>
+              <ul>
+                <li><strong>أهمية ERP:</strong> تكامل العمليات، زيادة الكفاءة، رؤية شاملة، تحسين التخطيط والتنبؤ، تحسين تجربة العملاء، التكيف.</li>
+                <li><strong>مكونات ERP:</strong> الموارد البشرية، علاقات العملاء، العمليات، الماليات، التقارير والتحليلات، المشاريع، تخطيط الموارد، التكامل وقواعد البيانات.</li>
+                <li><strong>جودة النظام المؤسسي:</strong> معرفة احتياجات العميل، تهيئة البيئة، التخطيط لجودة الأهداف، جودة الخطط والبرامج.</li>
+                <li><strong>جودة الشبكات:</strong> السرعة، الأمان، الاستقرار، التوسع، دعم المستخدم.</li>
+                <li><strong>سياسات الحماية:</strong> إلغاء كلمة سر الموظف المنتهي عقده، مضاد الفيروسات، كشف الاختراق، البصمة، التشفير، النسخ الاحتياطي، التحديثات.</li>
+                <li><strong>جودة أمن المعلومات:</strong> إدارة المخاطر، مرونة الضوابط، ثقة العملاء، الامتثال.</li>
+                <li><strong>لغات قواعد البيانات:</strong> تعريف البيانات (CREATE, DROP, RENAME) ومعالجة البيانات (الإضافة، الحذف، التعديل، الاسترجاع).</li>
+              </ul>
+            </details>
           </section>
           <!-- === نهاية قسم الشرح المبسط === -->
         </div>
 
         <!-- قسم الأسئلة المقالية -->
         <div class="essay-view" id="essayView">
-          <div class="essay-item">
-            <strong>1. اذكر الوظائف الأساسية والوظائف الفرعية للمؤسسة.</strong><br>
-            <button class="mode-btn active" style="margin-top:8px;" onclick="toggleEssay(this)">إظهار / إخفاء الإجابة</button>
-            <div class="essay-ans"><b>الأساسية:</b> الإنتاج، التسويق، التمويل. <b>الفرعية:</b> الأفراد، الشؤون القانونية، العلاقات العامة.</div>
-          </div>
-          <div class="essay-item">
-            <strong>2. اذكر عناصر تصميم نظام الأمن بالترتيب.</strong><br>
-            <button class="mode-btn active" style="margin-top:8px;" onclick="toggleEssay(this)">إظهار / إخفاء الإجابة</button>
-            <div class="essay-ans">1. الوقاية — 2. الكشف — 3. الردع — 4. استعادة الأجزاء المفقودة — 5. الإبطال وإعادة الإنتاج.</div>
-          </div>
         </div>
 
         <!-- لوحة الإدارة -->
@@ -710,16 +713,16 @@
 
     <!-- أزرار التنقل بين الاختبارات الـ 5 -->
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
-      <button type="button" onclick="openQuizCategory('cat-bank')" id="btn-cat-bank" style="padding:10px 16px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">1) الاختبارات الشاملة (30 سؤال)</button>
+      <button type="button" onclick="openQuizCategory('cat-bank')" id="btn-cat-bank" style="padding:10px 16px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">1) الاختبارات الشاملة (30 سؤال) — إثرائي</button>
       <button type="button" onclick="openQuizCategory('cat-l11')" id="btn-cat-l11" style="padding:10px 16px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">2) المحاضرة الحادية عشر (65 سؤال)</button>
-      <button type="button" onclick="openQuizCategory('cat-ext1')" id="btn-cat-ext1" style="padding:10px 16px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">3) أسئلة إضافية ج1 (60 سؤال)</button>
-      <button type="button" onclick="openQuizCategory('cat-ext2')" id="btn-cat-ext2" style="padding:10px 16px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">4) أسئلة إضافية ج2 (40 سؤال)</button>
-      <button type="button" onclick="openQuizCategory('cat-tf50')" id="btn-cat-tf50" style="padding:10px 16px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">5) صح وغلط شاملة (50 سؤال)</button>
+      <button type="button" onclick="openQuizCategory('cat-ext1')" id="btn-cat-ext1" style="padding:10px 16px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">3) أسئلة إضافية ج1 (60 سؤال) — إثرائي</button>
+      <button type="button" onclick="openQuizCategory('cat-ext2')" id="btn-cat-ext2" style="padding:10px 16px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">4) أسئلة إضافية ج2 (40 سؤال) — إثرائي</button>
+      <button type="button" onclick="openQuizCategory('cat-tf50')" id="btn-cat-tf50" style="padding:10px 16px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">5) صح وغلط شاملة (50 سؤال) — إثرائي</button>
     </div>
 
     <!-- القسم 1: بنك الاختبارات الشامل (30 سؤال) -->
     <section id="cat-bank" style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px;">
-      <h2 style="color:#d94e0c;margin-top:0;text-align:center;">بنك الاختبارات الشامل — أنظمة معلومات المؤسسات (EIS)</h2>
+      <h2 style="color:#d94e0c;margin-top:0;text-align:center;">بنك الاختبارات الشامل — أنظمة معلومات المؤسسات (EIS)</h2><p class="note-box">⚠️ أسئلة إثرائية: فيها موضوعات خارج المحاضرات. للامتحان ابدأ بقسم «المحاضرة الحادية عشر».</p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
         <button type="button" onclick="loadMainQuiz('quiz1')" id="mq-tab-quiz1" style="padding:8px 16px;border:none;border-radius:8px;background:#d94e0c;color:#fff;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">الاختبار 1: أساسيات ERP</button>
         <button type="button" onclick="loadMainQuiz('quiz2')" id="mq-tab-quiz2" style="padding:8px 16px;border:1px solid #d94e0c;border-radius:8px;background:#fdece3;color:#b83f07;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">الاختبار 2: CRM و SCM</button>
@@ -762,7 +765,7 @@
 
     <!-- القسم 3: بنك الأسئلة الإضافي ج1 (60 سؤال) -->
     <section id="cat-ext1" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px;">
-      <h2 style="color:#d94e0c;margin-top:0;text-align:center;">بنك الأسئلة الإضافي — الجزء الأول (60 سؤال)</h2>
+      <h2 style="color:#d94e0c;margin-top:0;text-align:center;">بنك الأسئلة الإضافي — الجزء الأول (60 سؤال)</h2><p class="note-box">⚠️ أسئلة إثرائية: فيها موضوعات خارج المحاضرات. للامتحان ابدأ بقسم «المحاضرة الحادية عشر».</p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
         <button type="button" onclick="showSubTab('ext1', 'mcq')" id="ext1-btn-mcq" style="padding:8px 16px;border:none;border-radius:8px;background:#d94e0c;color:#fff;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">اختيار من متعدد (30)</button>
         <button type="button" onclick="showSubTab('ext1', 'tf')" id="ext1-btn-tf" style="padding:8px 16px;border:1px solid #d94e0c;border-radius:8px;background:#fdece3;color:#b83f07;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">صح أم خطأ (30)</button>
@@ -785,7 +788,7 @@
 
     <!-- القسم 4: بنك الأسئلة الإضافي ج2 (40 سؤال) -->
     <section id="cat-ext2" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px;">
-      <h2 style="color:#d94e0c;margin-top:0;text-align:center;">بنك الأسئلة الإضافي — الجزء الثاني (40 سؤال)</h2>
+      <h2 style="color:#d94e0c;margin-top:0;text-align:center;">بنك الأسئلة الإضافي — الجزء الثاني (40 سؤال)</h2><p class="note-box">⚠️ أسئلة إثرائية: فيها موضوعات خارج المحاضرات. للامتحان ابدأ بقسم «المحاضرة الحادية عشر».</p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
         <button type="button" onclick="showSubTab('ext2', 'mcq')" id="ext2-btn-mcq" style="padding:8px 16px;border:none;border-radius:8px;background:#d94e0c;color:#fff;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">اختيار من متعدد (20)</button>
         <button type="button" onclick="showSubTab('ext2', 'tf')" id="ext2-btn-tf" style="padding:8px 16px;border:1px solid #d94e0c;border-radius:8px;background:#fdece3;color:#b83f07;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">صح أم خطأ (20)</button>
@@ -808,7 +811,7 @@
 
     <!-- القسم 5: أسئلة صح وغلط شاملة (50 سؤال من جميع المحاضرات) -->
     <section id="cat-tf50" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px;">
-      <h2 style="color:#d94e0c;margin-top:0;text-align:center;">أسئلة صح وغلط شاملة — جميع المحاضرات (50 سؤال)</h2>
+      <h2 style="color:#d94e0c;margin-top:0;text-align:center;">أسئلة صح وغلط شاملة — جميع المحاضرات (50 سؤال)</h2><p class="note-box">⚠️ أسئلة إثرائية: فيها موضوعات خارج المحاضرات. للامتحان ابدأ بقسم «المحاضرة الحادية عشر».</p><p class="note-box">هذا القسم عن «نظم المعلومات التنفيذية»، وهي غير مادة «أنظمة معلومات المؤسسات» رغم تشابه الاختصار EIS.</p>
       <div id="tf50-list"></div>
       <div style="text-align:center;margin-top:20px;">
         <button type="button" onclick="gradeTFList(tf50List, 'tf50', 'tf50-res')" style="padding:12px 30px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-size:16px;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;">تصحيح أسئلة صح وغلط (50 سؤال)</button>
@@ -863,8 +866,6 @@
       console.warn('Firebase fallback to local:', e);
     }
 
-    const ADMIN_USER = 'admin';
-    const ADMIN_PASS = 'admin123';
 
     const DEFAULT_QUESTIONS = [
       { type: 'اختيار من متعدد', topic: 'النظام المؤسسي و ERP', text: 'وظيفة رئيسية مكونة من مدخلات ومخرجات وعمليات تشغيل:', options: ['وظيفة العلاقات العامة', 'وظيفة التسويق', 'وظيفة الإنتاج', 'وظيفة التمويل'], correct: 2, why: 'وظيفة الإنتاج تعمل كنظام: مدخلات ← عمليات تشغيل ← مخرجات.' },
@@ -881,10 +882,22 @@
       { type: 'اختيار من متعدد', topic: 'قواعد البيانات', text: 'تعتبر ....... أقوى من وحدات الماكرو وأكثر تعقيداً في الكتابة:', options: ['التقارير', 'النماذج', 'الوحدات النمطية', 'الجداول'], correct: 2, why: 'الوحدات النمطية تُكتب بلغة Access Basic.' }
     ];
 
-    let questions = JSON.parse(localStorage.getItem('eis_questions') || 'null') || [...DEFAULT_QUESTIONS];
-    let usersCache = JSON.parse(localStorage.getItem('eis_users') || '{}');
+    localStorage.removeItem('eis_users');
+    localStorage.removeItem('eis_current_user');
+    const auth = db ? firebase.auth() : null;
+    const toEmail = u => `${u.toLowerCase()}@eis-portal.example.com`;
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function shuffled(n) {
+      const a = [...Array(n).keys()];
+      for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+    let questions = [...DEFAULT_QUESTIONS];
+    let usersCache = {};
     let authMode = 'login';
-    let currentUser = localStorage.getItem('eis_current_user') || null;
+    let currentUser = null, uid = null, isAdmin = false;
+    let unsubs = [];
+    let optionOrder = {};
     let currentIndex = 0;
     let answers = Array(questions.length).fill(null);
     let flagged = Array(questions.length).fill(false);
@@ -894,55 +907,23 @@
     function setSyncStatus(online) {
       ['syncBadgeAuth', 'syncBadgeMain'].forEach(id => {
         const el = document.getElementById(id);
-        if (!el) return;
         el.classList.toggle('offline', !online);
-        el.textContent = online ? '🟢 متصل بـ Firebase' : '🟠 وضع محلي (Local)';
+        el.textContent = online ? '🟢 متصل بـ Firebase' : '🟠 غير متصل';
       });
     }
 
-    if (db) {
-      db.collection('eis_config').doc('questions').onSnapshot(doc => {
-        setSyncStatus(true);
-        if (doc.exists && Array.isArray(doc.data().list)) {
-          questions = doc.data().list;
-          localStorage.setItem('eis_questions', JSON.stringify(questions));
-        } else {
-          db.collection('eis_config').doc('questions').set({ list: questions }).catch(() => {});
-        }
-        document.getElementById('quizCountLbl').textContent = questions.length;
-        if (answers.length !== questions.length) {
-          answers = Array(questions.length).fill(null);
-          flagged = Array(questions.length).fill(false);
-        }
-        if (currentUser === ADMIN_USER) renderAdmin();
-      }, () => setSyncStatus(false));
-
-      db.collection('eis_users').onSnapshot(snap => {
-        const map = {};
-        snap.forEach(d => { map[d.id] = d.data(); });
-        usersCache = map;
-        localStorage.setItem('eis_users', JSON.stringify(map));
-        if (currentUser === ADMIN_USER) renderAdmin();
-      }, () => {});
-    } else {
-      setSyncStatus(false);
-    }
-
     async function saveQuestions(qs) {
+      try { await db.collection('eis_config').doc('questions').set({ list: qs }); }
+      catch (e) { alert('تعذر الحفظ: تأكد من صلاحية المدير.'); return false; }
       questions = qs;
-      localStorage.setItem('eis_questions', JSON.stringify(qs));
       document.getElementById('quizCountLbl').textContent = qs.length;
-      if (db) {
-        try { await db.collection('eis_config').doc('questions').set({ list: qs }); } catch (e) { console.warn(e); }
-      }
+      return true;
     }
 
-    async function saveUserDoc(username, data) {
-      usersCache[username] = data;
-      localStorage.setItem('eis_users', JSON.stringify(usersCache));
-      if (db) {
-        try { await db.collection('eis_users').doc(username).set(data); } catch (e) { console.warn(e); }
-      }
+    async function saveUserDoc() {
+      if (!uid || !usersCache[uid]) return;
+      try { await db.collection('eis_students').doc(uid).set(usersCache[uid]); setSyncStatus(true); }
+      catch (e) { setSyncStatus(false); console.warn(e); }
     }
 
     function setAuthMode(mode) {
@@ -955,55 +936,71 @@
 
     async function handleAuth() {
       const user = document.getElementById('authUser').value.trim();
-      const pass = document.getElementById('authPass').value.trim();
+      const pass = document.getElementById('authPass').value;
       const msg = document.getElementById('authMsg');
-      if (!user || !pass) { msg.style.color = 'var(--red)'; msg.textContent = 'اكتب اسم المستخدم وكلمة المرور!'; return; }
+      const fail = t => { msg.style.color = 'var(--red)'; msg.textContent = t; };
+      if (!auth) return fail('تعذر الاتصال بالخادم.');
+      if (!/^[A-Za-z0-9_.-]{3,30}$/.test(user) || user.includes('..') || user.startsWith('.') || user.endsWith('.'))
+        return fail('اسم المستخدم: 3 إلى 30 حرفاً إنجليزياً أو رقماً.');
+      if (pass.length < 6) return fail('كلمة المرور 6 أحرف على الأقل.');
+      msg.style.color = 'var(--muted)'; msg.textContent = 'جاري التحقق...';
+      try {
+        if (authMode === 'register') await auth.createUserWithEmailAndPassword(toEmail(user), pass);
+        else await auth.signInWithEmailAndPassword(toEmail(user), pass);
+        msg.textContent = '';
+      } catch (e) {
+        fail(e.code === 'auth/email-already-in-use' ? 'اسم المستخدم موجود بالفعل!' : 'تعذر الدخول، تأكد من البيانات.');
+      }
+    }
 
-      if (authMode === 'login' && user === ADMIN_USER && pass === ADMIN_PASS) {
-        loginUser(ADMIN_USER, true);
+    async function startSession(u) {
+      uid = u.uid; currentUser = u.email.split('@')[0];
+      try {
+        const ref = db.collection('eis_students').doc(uid);
+        const doc = await ref.get();
+        usersCache[uid] = doc.exists ? doc.data() : { name: currentUser, progress: null, history: [] };
+        if (!doc.exists) await ref.set(usersCache[uid]);
+        isAdmin = (await db.collection('eis_admins').doc(uid).get()).exists;
+        const q = await db.collection('eis_config').doc('questions').get();
+        if (q.exists && Array.isArray(q.data().list)) questions = q.data().list;
+        else if (isAdmin) await saveQuestions(questions);
+        setSyncStatus(true);
+      } catch (e) {
+        console.warn(e); setSyncStatus(false);
+        document.getElementById('authMsg').textContent = 'تعذر تحميل البيانات، راجع قواعد Firestore.';
         return;
       }
-
-      if (authMode === 'register') {
-        if (user === ADMIN_USER || usersCache[user]) { msg.style.color = 'var(--red)'; msg.textContent = 'اسم المستخدم موجود بالفعل!'; return; }
-        await saveUserDoc(user, { pass, progress: null, history: [] });
-        msg.style.color = 'var(--green)'; msg.textContent = 'تم إنشاء الحساب بنجاح!';
-        setTimeout(() => loginUser(user, false), 400);
-      } else {
-        let uData = usersCache[user];
-        if (!uData && db) {
-          try {
-            const doc = await db.collection('eis_users').doc(user).get();
-            if (doc.exists) { uData = doc.data(); usersCache[user] = uData; }
-          } catch (e) {}
-        }
-        if (!uData || uData.pass !== pass) { msg.style.color = 'var(--red)'; msg.textContent = 'بيانات الدخول غير صحيحة!'; return; }
-        loginUser(user, false);
-      }
-    }
-
-    function loginUser(user, isAdmin) {
-      currentUser = user;
-      localStorage.setItem('eis_current_user', user);
       document.getElementById('authScreen').style.display = 'none';
-      document.getElementById('mainApp').style.display = 'block';
-      document.getElementById('welcomeUser').textContent = isAdmin ? `👑 المدير (${user})` : `👤 ${user}`;
+      document.getElementById('mainApp').style.display = document.getElementById('all-quizzes-page').style.display === 'block' ? 'none' : 'block';
+      document.getElementById('welcomeUser').textContent = isAdmin ? `👑 المدير (${currentUser})` : `👤 ${currentUser}`;
       document.getElementById('tabAdmin').style.display = isAdmin ? 'inline-flex' : 'none';
       document.getElementById('quizCountLbl').textContent = questions.length;
-      loadProgress();
-      startTimer();
-      renderQuestion();
-      if (isAdmin) renderAdmin();
+      switchTab('summary');
+      loadProgress(); startTimer(); renderQuestion();
+      unsubs.push(db.collection('eis_config').doc('questions').onSnapshot(d => {
+        if (!d.exists || JSON.stringify(d.data().list) === JSON.stringify(questions)) return;
+        saveProgress();
+        questions = d.data().list; optionOrder = {};
+        document.getElementById('quizCountLbl').textContent = questions.length;
+        loadProgress(); renderQuestion();
+        if (isAdmin) renderAdmin();
+      }, () => setSyncStatus(false)));
+      if (isAdmin) unsubs.push(db.collection('eis_students').onSnapshot(snap => {
+        snap.forEach(d => { if (d.id !== uid) usersCache[d.id] = d.data(); });
+        renderAdmin();
+      }, () => {}));
     }
 
-    function logout() {
+    function endSession() {
       clearInterval(timerInterval);
-      currentUser = null;
-      localStorage.removeItem('eis_current_user');
+      unsubs.forEach(f => f()); unsubs = [];
+      currentUser = uid = null; isAdmin = false; usersCache = {};
       document.getElementById('mainApp').style.display = 'none';
-      document.getElementById('authScreen').style.display = 'block';
+      if (document.getElementById('all-quizzes-page').style.display !== 'block')
+        document.getElementById('authScreen').style.display = 'block';
       document.getElementById('authPass').value = '';
     }
+    function logout() { auth.signOut(); }
 
     function switchTab(tab) {
       ['Summary','Essay','Quiz','Admin'].forEach(t => {
@@ -1036,7 +1033,7 @@
         : [0,1,2,3].map(i => document.getElementById('admOpt' + i).value.trim() || `اختيار ${i+1}`);
 
       const qs = [...questions, { type, topic, text, options, correct, why }];
-      await saveQuestions(qs);
+      if (!await saveQuestions(qs)) return;
       answers.push(null); flagged.push(false);
       document.getElementById('admText').value = '';
       document.getElementById('admWhy').value = '';
@@ -1048,18 +1045,17 @@
       if (!confirm('متأكد من حذف هذا السؤال؟')) return;
       const qs = [...questions];
       qs.splice(idx, 1);
-      await saveQuestions(qs);
+      if (!await saveQuestions(qs)) return;
       answers = Array(qs.length).fill(null);
       flagged = Array(qs.length).fill(false);
       currentIndex = 0;
       renderAdmin();
     }
 
-    async function deleteUser(u) {
-      if (!confirm(`متأكد من حذف حساب ${u}؟`)) return;
-      delete usersCache[u];
-      localStorage.setItem('eis_users', JSON.stringify(usersCache));
-      if (db) { try { await db.collection('eis_users').doc(u).delete(); } catch (e) {} }
+    async function deleteUser(id) {
+      if (!confirm(`متأكد من حذف بيانات ${usersCache[id]?.name}؟`)) return;
+      try { await db.collection('eis_students').doc(id).delete(); } catch (e) { return alert('تعذر الحذف.'); }
+      delete usersCache[id];
       renderAdmin();
     }
 
@@ -1075,34 +1071,32 @@
       document.getElementById('admQCount').textContent = questions.length;
       document.getElementById('admQList').innerHTML = questions.map((q, i) => `
         <div class="admin-q-row">
-          <div><b>${i+1}. [${q.topic}]</b> ${q.text}</div>
+          <div><b>${i+1}. [${esc(q.topic)}]</b> ${esc(q.text)}</div>
           <button class="btn-sm btn-danger" onclick="deleteQuestion(${i})">🗑️ حذف</button>
-        </div>
-      `).join('');
-
-      const uKeys = Object.keys(usersCache);
-      document.getElementById('admUsersCount').textContent = uKeys.length;
-      document.getElementById('admUsersList').innerHTML = uKeys.length === 0 ? '<p>لا يوجد طلاب مسجلين بعد.</p>' : uKeys.map(u => {
-        const last = usersCache[u].history?.[0]?.score || 'لم يمتحن بعد';
+        </div>`).join('');
+      const ids = Object.keys(usersCache);
+      document.getElementById('admUsersCount').textContent = ids.length;
+      document.getElementById('admUsersList').innerHTML = ids.map(id => {
+        const h = usersCache[id].history || [];
         return `<div class="admin-q-row">
-          <div><b>👤 ${u}</b> — آخر نتيجة: ${last} (محاولات: ${usersCache[u].history?.length || 0})</div>
-          <button class="btn-sm btn-danger" onclick="deleteUser('${u}')">حذف الحساب</button>
+          <div><b>👤 ${esc(usersCache[id].name)}</b> — آخر نتيجة: ${esc(h[0]?.score || 'لم يمتحن بعد')} (محاولات: ${h.length})</div>
+          <button class="btn-sm btn-danger" onclick="deleteUser('${esc(id)}')">حذف البيانات</button>
         </div>`;
       }).join('');
     }
 
     function loadProgress() {
-      const p = usersCache[currentUser]?.progress;
-      if (p && Array.isArray(p.answers) && p.answers.length === questions.length) {
-        answers = p.answers; flagged = p.flagged; currentIndex = p.currentIndex || 0; secondsElapsed = p.secondsElapsed || 0;
-      } else {
-        answers = Array(questions.length).fill(null); flagged = Array(questions.length).fill(false); currentIndex = 0; secondsElapsed = 0;
-      }
+      const p = usersCache[uid]?.progress || {};
+      const saved = new Map((p.items || []).map(x => [x.t, x]));
+      answers = questions.map(q => saved.get(q.text)?.a ?? null);
+      flagged = questions.map(q => !!saved.get(q.text)?.f);
+      currentIndex = Math.min(p.currentIndex || 0, Math.max(questions.length - 1, 0));
+      secondsElapsed = p.secondsElapsed || 0;
     }
     function saveProgress() {
-      if (!usersCache[currentUser]) return;
-      usersCache[currentUser].progress = { answers, flagged, currentIndex, secondsElapsed };
-      saveUserDoc(currentUser, usersCache[currentUser]);
+      if (!usersCache[uid]) return;
+      usersCache[uid].progress = { items: questions.map((q, i) => ({ t: q.text, a: answers[i] ?? null, f: !!flagged[i] })), currentIndex, secondsElapsed };
+      saveUserDoc();
     }
     function formatTime(sec) { return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`; }
     function startTimer() {
@@ -1159,10 +1153,12 @@
       flagBtn.textContent = flagged[currentIndex] ? '🚩 مُعلّم' : '🚩 علّم للمراجعة';
       const letters = q.type === 'صح أم خطأ' ? ['✓','✕'] : ['أ','ب','ج','د'];
       const list = document.getElementById('optionsList'); list.innerHTML = '';
-      q.options.forEach((opt, i) => {
+      if (!optionOrder[q.text]) optionOrder[q.text] = q.type === 'صح أم خطأ' ? [0, 1] : shuffled(q.options.length);
+      optionOrder[q.text].forEach((i, pos) => {
+        const opt = q.options[i];
         const btn = document.createElement('button');
         btn.className = 'option-btn' + (answers[currentIndex] === i ? ' selected' : '');
-        btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${opt}</span>`;
+        btn.innerHTML = `<span class="opt-letter">${letters[pos]}</span><span>${esc(opt)}</span>`;
         btn.onclick = () => { answers[currentIndex] = i; saveProgress(); renderQuestion(); };
         list.appendChild(btn);
       });
@@ -1197,17 +1193,17 @@
       document.getElementById('statWrong').textContent = questions.length - correctCount;
       document.getElementById('statTime').textContent = formatTime(secondsElapsed);
       document.getElementById('resultHeadline').textContent = pct >= 50 ? `عاش يا ${currentUser}!` : 'محتاج تراجع الشرح';
-      if (usersCache[currentUser]) {
-        usersCache[currentUser].history = usersCache[currentUser].history || [];
-        usersCache[currentUser].history.unshift({ date: new Date().toLocaleString('ar-EG'), score: `${correctCount}/${questions.length} (${pct}%)`, time: formatTime(secondsElapsed) });
-        await saveUserDoc(currentUser, usersCache[currentUser]);
-        document.getElementById('historyList').innerHTML = usersCache[currentUser].history.map(h => `• ${h.date} — <b>${h.score}</b> (${h.time})`).join('<br>');
+      if (usersCache[uid]) {
+        usersCache[uid].history = usersCache[uid].history || [];
+        usersCache[uid].history.unshift({ date: new Date().toLocaleString('ar-EG'), score: `${correctCount}/${questions.length} (${pct}%)`, time: formatTime(secondsElapsed) });
+        await saveUserDoc();
+        document.getElementById('historyList').innerHTML = usersCache[uid].history.map(h => `• ${esc(h.date)} — <b>${esc(h.score)}</b> (${esc(h.time)})`).join('<br>');
       }
       const breakdown = document.getElementById('topicsBreakdown'); breakdown.innerHTML = '';
       Object.entries(topicStats).forEach(([t, d]) => {
         const tp = Math.round((d.ok/d.total)*100);
         const c = tp >= 80 ? 'var(--green)' : tp >= 50 ? 'var(--amber)' : 'var(--primary)';
-        breakdown.innerHTML += `<div class="topic-row"><div class="topic-head"><span>${t}</span><span style="color:${c}">${tp}%</span></div><div class="topic-bar-bg"><div class="topic-bar-fill" style="width:${tp}%; background:${c}"></div></div></div>`;
+        breakdown.innerHTML += `<div class="topic-row"><div class="topic-head"><span>${esc(t)}</span><span style="color:${c}">${tp}%</span></div><div class="topic-bar-bg"><div class="topic-bar-fill" style="width:${tp}%; background:${c}"></div></div></div>`;
       });
       buildReview('all');
       document.getElementById('reviewList').style.display = 'none';
@@ -1219,9 +1215,9 @@
         const isOk = answers[i] === q.correct;
         if (filter === 'wrong' && isOk) return;
         if (filter === 'flagged' && !flagged[i]) return;
-        rev.innerHTML += `<div class="review-item ${isOk?'correct':'wrong'}"><strong>${i+1}. ${q.text}</strong>
-          <div style="font-size:13px; margin-top:6px;">إجابتك: <b style="color:${isOk?'var(--green)':'var(--red)'}">${answers[i]!==null?q.options[answers[i]]:'لم تجب'}</b>${!isOk?` | الصحيح: <b style="color:var(--green)">${q.options[q.correct]}</b>`:''}</div>
-          <div class="why-box"><b>ليه؟</b> ${q.why}</div></div>`;
+        rev.innerHTML += `<div class="review-item ${isOk?'correct':'wrong'}"><strong>${i+1}. ${esc(q.text)}</strong>
+          <div style="font-size:13px; margin-top:6px;">إجابتك: <b style="color:${isOk?'var(--green)':'var(--red)'}">${answers[i]!==null?esc(q.options[answers[i]]):'لم تجب'}</b>${!isOk?` | الصحيح: <b style="color:var(--green)">${esc(q.options[q.correct])}</b>`:''}</div>
+          <div class="why-box"><b>ليه؟</b> ${esc(q.why)}</div></div>`;
       });
     }
     function toggleReview() {
@@ -1238,8 +1234,9 @@
       saveProgress(); document.getElementById('resultView').style.display = 'none'; document.getElementById('quizView').style.display = 'grid'; renderQuestion();
     }
 
-    if (currentUser === ADMIN_USER) loginUser(ADMIN_USER, true);
-    else if (currentUser && usersCache[currentUser]) loginUser(currentUser, false);
+    if (auth) auth.onAuthStateChanged(u => u ? startSession(u) : endSession());
+    else setSyncStatus(false);
+    ['authUser', 'authPass'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') handleAuth(); }));
 
     // ===== الشات بوت (Gemini) =====
     const chatToggle = document.getElementById("ai-chat-toggle");
@@ -1278,9 +1275,11 @@
       chatMessages.appendChild(loading);
       chatMessages.scrollTop = chatMessages.scrollHeight;
       try {
+        if (!auth?.currentUser) { loading.remove(); addMessage("سجّل دخولك أولاً عشان تستخدم المساعد.", false); return; }
+        const token = await auth.currentUser.getIdToken();
         const res = await fetch("https://eis-gemini-proxy.ahmedmohmedahmedelseaay.workers.dev", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
           body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
         });
         const data = await res.json();
@@ -1381,7 +1380,7 @@
       document.getElementById(targetId).innerHTML = list.map((item, i) => `
         <div style="margin-bottom:14px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:10px;">
           <p style="font-weight:700;margin:0 0 8px 0;color:var(--text);">${i + 1}. ${item.q}</p>
-          ${item.options.map((opt, oi) => `
+          ${shuffled(item.options.length).map(oi => [item.options[oi], oi]).map(([opt, oi]) => `
             <label style="display:block;padding:5px 8px;margin:3px 0;background:var(--card);border:1px solid var(--border);border-radius:6px;cursor:pointer;">
               <input type="radio" name="${namePrefix}-${i}" value="${oi}" style="margin-left:8px;"> ${opt}
             </label>
@@ -1519,7 +1518,7 @@
     ];
 
     const l11TF = [
-      { q: "تعتبر سرعة استجابة النظام من معايير جودة النظام المؤسسي.", a: true },
+      { q: "تعتبر سرعة استجابة النظام من معايير جودة النظام المؤسسي. (محل خلاف مع الشرح، راجع الدكتور)", a: true },
       { q: "تعمل التغذية العكسية على تقويم نتائج عمل النظام وتصحيح الأهداف إذا كانت هناك عيوب.", a: true },
       { q: "يعمل محللو الأعمال على تحسين الكفاءة والإنتاجية بالإضافة إلى تبسيط التوزيع.", a: true },
       { q: "تعتبر جودة أداء الشبكة والأجهزة الحاسوبية من معايير جودة نظم المعلومات.", a: true },
@@ -1733,8 +1732,13 @@
     ];
 
     loadMainQuiz('quiz1');
+    openQuizCategory('cat-l11');
     renderMCQList(l11MCQ, 'l11m', 'l11-mcq-list');
     renderTFList(l11TF, 'l11t', 'l11-tf-list');
+    document.getElementById('essayView').innerHTML = l11Essays.map((item, i) => `
+      <div class="essay-item"><strong>${i + 1}. ${item.q}</strong><br>
+        <button class="mode-btn active" style="margin-top:8px;" onclick="toggleEssay(this)">إظهار / إخفاء الإجابة</button>
+        <div class="essay-ans">${item.a}</div></div>`).join('');
     document.getElementById('l11-essay-list').innerHTML = l11Essays.map((item, i) => `
       <details style="margin-bottom:10px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:10px;">
         <summary style="font-weight:700;cursor:pointer;color:var(--text);">${i + 1}. ${item.q}</summary>
