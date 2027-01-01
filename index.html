@@ -1482,16 +1482,14 @@ function loadMainQuiz(key) {
       </div>
     </div>
   </section>
-
 </div>
-
+</section>
 <script>
-// نقل شريط التنقل لأعلى الصفحة تلقائياً
-document.addEventListener('DOMContentLoaded', () => {
-  const nav = document.getElementById('');
-  if (nav) document.body.insertBefore(nav, document.body.firstChild);
-});
-
+  // نقل شريط التنقل لأعلى الصفحة تلقائياً
+  document.addEventListener('DOMContentLoaded', () => {
+    const nav = document.getElementById('portal-top-nav');
+    if (nav) document.body.insertBefore(nav, document.body.firstChild);
+  });
 // التبديل بين الرئيسية وخانة الاختبارات
 function switchPortalView(view) {
   const homeBtn = document.getElementById('main-nav-home');
