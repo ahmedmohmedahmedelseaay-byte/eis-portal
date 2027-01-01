@@ -1339,11 +1339,18 @@
       const mainApp = document.getElementById('mainApp');
 
       if (view === 'quizzes') {
-        authScreen.style.display = 'none';
-        mainApp.style.display = 'none';
-        quizzesPage.style.display = 'block';
-        quizBtn.style.background = '#d94e0c'; quizBtn.style.color = '#fff';
-        homeBtn.style.background = '#fdece3'; homeBtn.style.color = '#b83f07';
+    if (!currentUser) {
+      alert('⚠️ يرجى تسجيل الدخول أولاً للوصول إلى بنك الاختيارات والاختبارات.');
+      quizzesPage.style.display = 'none';
+      authScreen.style.display = 'block';
+      return;
+    }
+    authScreen.style.display = 'none';
+    mainApp.style.display = 'none';
+    quizzesPage.style.display = 'block';
+    quizBtn.style.background = '#d94e0c'; quizBtn.style.color = '#fff';
+    homeBtn.style.background = '#fdece3'; homeBtn.style.color = '#b83f07';
+  } else {
       } else {
         quizzesPage.style.display = 'none';
         if (currentUser) {
