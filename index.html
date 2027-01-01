@@ -1332,13 +1332,13 @@
 
     // ===== التبديل بين الرئيسية وخانة الاختبارات (245 سؤال) =====
     function switchPortalView(view) {
-      const homeBtn = document.getElementById('main-nav-home');
-      const quizBtn = document.getElementById('main-nav-quizzes');
-      const quizzesPage = document.getElementById('all-quizzes-page');
-      const authScreen = document.getElementById('authScreen');
-      const mainApp = document.getElementById('mainApp');
+  const homeBtn = document.getElementById('main-nav-home');
+  const quizBtn = document.getElementById('main-nav-quizzes');
+  const quizzesPage = document.getElementById('all-quizzes-page');
+  const authScreen = document.getElementById('authScreen');
+  const mainApp = document.getElementById('mainApp');
 
-      if (view === 'quizzes') {
+  if (view === 'quizzes') {
     if (!currentUser) {
       alert('⚠️ يرجى تسجيل الدخول أولاً للوصول إلى بنك الاختيارات والاختبارات.');
       quizzesPage.style.display = 'none';
@@ -1351,8 +1351,17 @@
     quizBtn.style.background = '#d94e0c'; quizBtn.style.color = '#fff';
     homeBtn.style.background = '#fdece3'; homeBtn.style.color = '#b83f07';
   } else {
-      } else {
-        quizzesPage.style.display = 'none';
+    quizzesPage.style.display = 'none';
+    if (currentUser) {
+      authScreen.style.display = 'none';
+      mainApp.style.display = 'block';
+    } else {
+      authScreen.style.display = 'block';
+      mainApp.style.display = 'none';
+    }
+    homeBtn.style.background = '#d94e0c'; homeBtn.style.color = '#fff';
+    quizBtn.style.background = '#fdece3'; quizBtn.style.color = '#b83f07';
+  }
         if (currentUser) {
           authScreen.style.display = 'none';
           mainApp.style.display = 'block';
