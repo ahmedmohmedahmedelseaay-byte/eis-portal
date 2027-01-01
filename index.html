@@ -1361,20 +1361,10 @@
     }
     homeBtn.style.background = '#d94e0c'; homeBtn.style.color = '#fff';
     quizBtn.style.background = '#fdece3'; quizBtn.style.color = '#b83f07';
+  
   }
-        if (currentUser) {
-          authScreen.style.display = 'none';
-          mainApp.style.display = 'block';
-        } else {
-          authScreen.style.display = 'block';
-          mainApp.style.display = 'none';
-        }
-        homeBtn.style.background = '#d94e0c'; homeBtn.style.color = '#fff';
-        quizBtn.style.background = '#fdece3'; quizBtn.style.color = '#b83f07';
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
     function openQuizCategory(catId) {
       ['cat-bank', 'cat-l11', 'cat-ext1', 'cat-ext2', 'cat-tf50'].forEach(id => {
         document.getElementById(id).style.display = (id === catId) ? 'block' : 'none';
