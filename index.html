@@ -1370,15 +1370,15 @@ function loadMainQuiz(key) {
   });
   renderMCQList(mainBank[key].questions, 'mq', 'mq-list');
 }
-function gradeMainQuiz() { gradeMCQList(mainBank[activeMQ].questions, 'mq', 'mq-result'); }
+   function gradeMainQuiz() { gradeMCQList(mainBank[activeMQ].questions, 'mq', 'mq-result'); }
+   </script>
 
-->
-  <!-- === بداية النظام الكامل: شريط التنقل + 195 سؤال في خانة لوحدها === -->
-<div id="portal-top-nav" style="display:flex;gap:12px;justify-content:center;padding:14px;background:#fff;border-bottom:2px solid #e7e1d9;position:sticky;top:0;z-index:9999;font-family:'Cairo',sans-serif;direction:rtl;">
-  <button type="button" id="main-nav-home" onclick="switchPortalView('home')" style="padding:10px 24px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:'Cairo',sans-serif;">
+<!-- === بداية النظام الكامل: شريط التنقل + 195 سؤال في خانة لوحدها === -->
+<div id="portal-top-nav" style="display:flex;gap:12px;justify-content:center;padding:14px;background:#fff;border-bottom:2px solid #e7e1d9;position:sticky;top:0;z-index:1000;">
+  <button type="button" id="main-nav-home" onclick="switchPortalView('home')" style="padding:10px 24px;border:none;border-radius:10px;background:#d94e0c;color:#fff;font-family:'Cairo',sans-serif;font-weight:bold;cursor:pointer;">
     🏠 الرئيسية والشرح
   </button>
-  <button type="button" id="main-nav-quizzes" onclick="switchPortalView('quizzes')" style="padding:10px 24px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-weight:700;font-size:15px;cursor:pointer;font-family:'Cairo',sans-serif;">
+  <button type="button" id="main-nav-quizzes" onclick="switchPortalView('quizzes')" style="padding:10px 24px;border:1px solid #d94e0c;border-radius:10px;background:#fdece3;color:#b83f07;font-family:'Cairo',sans-serif;font-weight:bold;cursor:pointer;">
     📝 بنك الاختبارات الكامل (195 سؤال)
   </button>
 </div>
